@@ -1,0 +1,104 @@
+[
+  {
+    "event_uid": "SCS_16.12_113.12_20221021_55",
+    "telemetry": {
+      "event_uid": "SCS_16.12_113.12_20221021_55",
+      "lat_deg": 16.125,
+      "lon_deg": 113.125,
+      "subregion": "Northern SCS",
+      "start_date": "2022-10-21",
+      "end_date": "2022-10-26",
+      "peak_date": "2022-10-23",
+      "season": "SON Autumn",
+      "duration_days": 6,
+      "intensity_max_c": 1.52,
+      "intensity_mean_c": 1.39,
+      "intensity_cumulative_c_days": 8.31,
+      "category_ratio": 1.37,
+      "pre_onset_7d_ssta_c": 0.97,
+      "onset_rate_c_per_day": 0.141,
+      "decline_rate_c_per_day": 0.086
+    },
+    "ground_truth": {
+      "hobday_category": "Moderate",
+      "severity_tier": "Category I",
+      "persistence_class": "Short",
+      "asymmetry_profile": "Rapid-Onset / Slow-Decline",
+      "operational_risk": "Low",
+      "diagnostic_summary": "A 6-day Category I (Moderate) marine heatwave during SON Autumn in Northern SCS (16.12N, 113.12E) peaked at +1.52 C (1.37x threshold) with 8.31 C-days cumulative intensity."
+    },
+    "predictions": {
+      "Zero-Shot": "```json\n{\n  \"hobday_category\": \"Moderate\",\n  \"severity_tier\": \"I\",\n  \"persistence_class\": \"Extended\",\n  \"asymmetry_profile\": \"Slow-Onset / Rapid-Decline\",\n  \"operational_risk\": \"High\",\n  \"diagnostic_summary\": \"The MHW intensity was moderate with a high ratio of 1.37x, leading to prolonged persistence lasting for 14 days.\"\n}\n```",
+      "3-Shot": "{\"hobday_category\":\"Moderate\",\"severity_tier\":\"Category I\",\"persistence_class\":\"Short\",\"asymmetry_profile\":\"Rapid-Onset / Slow-Decline\",\"operational_risk\":\"Low\",\"diagnostic_summary\":\"A 6-day Category I (Moderate) marine heatwave during SON Autumn in Northern SCS (16.12N, 113.12E) peaked at +1.52 C (1.37x threshold) with 8.31 C-days cumulative intensity.\"}",
+      "LoRA (r=16)": "{\"hobday_category\":\"Moderate\",\"severity_tier\":\"Category I\",\"persistence_class\":\"Short\",\"asymmetry_profile\":\"Slow-Onset / Rapid-Decline\",\"operational_risk\":\"Low\",\"diagnostic_summary\":\"A 6-day Category I (Moderate) marine heatwave during SON Autumn in Northern SCS (16.12N, 113.12E) peaked at +1.52 C (1.37x threshold) with 8.31 C-days cumulative intensity.\"}"
+    }
+  },
+  {
+    "event_uid": "SCS_12.12_119.12_20220228_50",
+    "telemetry": {
+      "event_uid": "SCS_12.12_119.12_20220228_50",
+      "lat_deg": 12.125,
+      "lon_deg": 119.125,
+      "subregion": "Southern SCS",
+      "start_date": "2022-02-28",
+      "end_date": "2022-03-29",
+      "peak_date": "2022-03-26",
+      "season": "MAM Spring",
+      "duration_days": 30,
+      "intensity_max_c": 1.72,
+      "intensity_mean_c": 1.13,
+      "intensity_cumulative_c_days": 33.78,
+      "category_ratio": 2.63,
+      "pre_onset_7d_ssta_c": 0.63,
+      "onset_rate_c_per_day": 0.036,
+      "decline_rate_c_per_day": 0.257
+    },
+    "ground_truth": {
+      "hobday_category": "Strong",
+      "severity_tier": "Category II",
+      "persistence_class": "Prolonged",
+      "asymmetry_profile": "Slow-Onset / Rapid-Decline",
+      "operational_risk": "Critical",
+      "diagnostic_summary": "A 30-day Category II (Strong) marine heatwave during MAM Spring in Southern SCS (12.12N, 119.12E) peaked at +1.72 C (2.63x threshold) with 33.78 C-days cumulative intensity."
+    },
+    "predictions": {
+      "Zero-Shot": "```json\n{\n  \"hobday_category\": \"Moderate\",\n  \"severity_tier\": \"I\",\n  \"persistence_class\": \"Extended\",\n  \"asymmetry_profile\": \"Slow-Onset / Rapid-Decline\",\n  \"operational_risk\": \"High\",\n  \"diagnostic_summary\": \"The intensity of the heat wave in the Southern SCS region during March is moderate with a high ratio of 2.63x, leading to prolonged persistence.\"\n}\n```",
+      "3-Shot": "{\"hobday_category\":\"Moderate\",\"severity_tier\":\"Category IV\",\"persistence_class\":\"Short\",\"asymmetry_profile\":\"Rapid-Onset / Slow-Decline\",\"operational_risk\":\"Low\",\"diagnostic_summary\":\"A 30-day Category IV (Moderate) marine heatwave during MAM Spring in Southern SCS (12.12N, 119.12E) peaked at +1.72 C (2.63x threshold) with 33.78 C-days cumulative intensity.\"}",
+      "LoRA (r=16)": "{\"hobday_category\":\"Strong\",\"severity_tier\":\"Category II\",\"persistence_class\":\"Prolonged\",\"asymmetry_profile\":\"Slow-Onset / Rapid-Decline\",\"operational_risk\":\"Critical\",\"diagnostic_summary\":\"A 30-day Category II (Strong) marine heatwave during MAM Spring in Southern SCS (12.12N, 119.12E) peaked at +1.72 C (2.63x threshold) with 33.78 C-days cumulative intensity.\"}"
+    }
+  },
+  {
+    "event_uid": "SCS_11.12_112.12_20231011_56",
+    "telemetry": {
+      "event_uid": "SCS_11.12_112.12_20231011_56",
+      "lat_deg": 11.125,
+      "lon_deg": 112.125,
+      "subregion": "Southern SCS",
+      "start_date": "2023-10-11",
+      "end_date": "2023-11-25",
+      "peak_date": "2023-11-07",
+      "season": "SON Autumn",
+      "duration_days": 46,
+      "intensity_max_c": 2.85,
+      "intensity_mean_c": 1.48,
+      "intensity_cumulative_c_days": 67.99,
+      "category_ratio": 3.73,
+      "pre_onset_7d_ssta_c": 0.53,
+      "onset_rate_c_per_day": 0.068,
+      "decline_rate_c_per_day": 0.103
+    },
+    "ground_truth": {
+      "hobday_category": "Severe",
+      "severity_tier": "Category III",
+      "persistence_class": "Prolonged",
+      "asymmetry_profile": "Slow-Onset / Rapid-Decline",
+      "operational_risk": "Critical",
+      "diagnostic_summary": "A 46-day Category III (Severe) marine heatwave during SON Autumn in Southern SCS (11.12N, 112.12E) peaked at +2.85 C (3.73x threshold) with 67.99 C-days cumulative intensity."
+    },
+    "predictions": {
+      "Zero-Shot": "```json\n{\n  \"hobday_category\": \"Moderate\",\n  \"severity_tier\": \"I\",\n  \"persistence_class\": \"Extended\",\n  \"asymmetry_profile\": \"Slow-Onset / Rapid-Decline\",\n  \"operational_risk\": \"High\",\n  \"diagnostic_summary\": \"The MHW in the Southern SCS region experienced moderate intensity with a high ratio of 3.73x, leading to prolonged persistence lasting for 3 days.\"\n}\n```",
+      "3-Shot": "{\"hobday_category\":\"Moderate\",\"severity_tier\":\"Category IV\",\"persistence_class\":\"Short\",\"asymmetry_profile\":\"Rapid-Onset / Slow-Decline\",\"operational_risk\":\"High\",\"diagnostic_summary\":\"A 46-day Category IV (Moderate) marine heatwave during SON Autumn in Southern SCS (11.12N, 112.12E) peaked at +2.85 C (3.73x threshold) with 67.99 C-days cumulative intensity.\"}",
+      "LoRA (r=16)": "{\"hobday_category\":\"Severe\",\"severity_tier\":\"Category III\",\"persistence_class\":\"Prolonged\",\"asymmetry_profile\":\"Slow-Onset / Rapid-Decline\",\"operational_risk\":\"Critical\",\"diagnostic_summary\":\"A 46-day Category III (Severe) marine heatwave during SON Autumn in Southern SCS (11.12N, 112.12E) peaked at +2.85 C (3.73x threshold) with 67.99 C-days cumulative intensity.\"}"
+    }
+  }
+]

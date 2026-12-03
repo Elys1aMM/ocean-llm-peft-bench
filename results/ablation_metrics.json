@@ -1,0 +1,260 @@
+{
+  "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
+  "device": "mps",
+  "dtype": "torch.bfloat16",
+  "best_lora_condition": "LoRA (r=16)",
+  "conditions": {
+    "Zero-Shot": {
+      "trainable_params": 0,
+      "total_params": 494032768,
+      "trainable_pct": 0.0,
+      "train_time_sec": 0.0,
+      "eval_time_sec": 37.818570208968595,
+      "train_loss_curve": [],
+      "val_loss_curve": [],
+      "best_epoch": 0,
+      "metrics": {
+        "n_samples": 100,
+        "json_valid_rate": 0.99,
+        "category_acc": 0.44,
+        "category_macro_f1": 0.20370370370370372,
+        "category_weighted_f1": 0.275,
+        "tier_acc": 0.0,
+        "persistence_acc": 0.41,
+        "asymmetry_acc": 0.59,
+        "risk_acc": 0.3,
+        "all_class_exact": 0.0,
+        "summary_factuality": 0.05,
+        "confusion_labels": [
+          "Moderate",
+          "Strong",
+          "Severe"
+        ],
+        "confusion_matrix": [
+          [
+            44,
+            0,
+            0
+          ],
+          [
+            48,
+            0,
+            0
+          ],
+          [
+            7,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "3-Shot": {
+      "trainable_params": 0,
+      "total_params": 494032768,
+      "trainable_pct": 0.0,
+      "train_time_sec": 0.0,
+      "eval_time_sec": 54.64225962490309,
+      "train_loss_curve": [],
+      "val_loss_curve": [],
+      "best_epoch": 0,
+      "metrics": {
+        "n_samples": 100,
+        "json_valid_rate": 1.0,
+        "category_acc": 0.45,
+        "category_macro_f1": 0.20689655172413793,
+        "category_weighted_f1": 0.2793103448275862,
+        "tier_acc": 0.29,
+        "persistence_acc": 0.31,
+        "asymmetry_acc": 0.3,
+        "risk_acc": 0.34,
+        "all_class_exact": 0.08,
+        "summary_factuality": 0.45,
+        "confusion_labels": [
+          "Moderate",
+          "Strong",
+          "Severe"
+        ],
+        "confusion_matrix": [
+          [
+            45,
+            0,
+            0
+          ],
+          [
+            48,
+            0,
+            0
+          ],
+          [
+            7,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "LoRA (r=4)": {
+      "rank": 4,
+      "trainable_params": 2199552,
+      "total_params": 496232320,
+      "trainable_pct": 0.4432504517239022,
+      "train_time_sec": 532.4817478749901,
+      "eval_time_sec": 40.1567063749535,
+      "train_loss_curve": [
+        0.2777970814766983,
+        0.01288375910371542,
+        0.009155684554328521
+      ],
+      "val_loss_curve": [
+        0.025572272250428796,
+        0.014188009547069669,
+        0.010958489729091525
+      ],
+      "best_epoch": 3,
+      "metrics": {
+        "n_samples": 100,
+        "json_valid_rate": 1.0,
+        "category_acc": 0.99,
+        "category_macro_f1": 0.9928182555311015,
+        "category_weighted_f1": 0.9899953666164717,
+        "tier_acc": 0.99,
+        "persistence_acc": 1.0,
+        "asymmetry_acc": 0.59,
+        "risk_acc": 0.94,
+        "all_class_exact": 0.56,
+        "summary_factuality": 0.99,
+        "confusion_labels": [
+          "Moderate",
+          "Strong",
+          "Severe"
+        ],
+        "confusion_matrix": [
+          [
+            44,
+            1,
+            0
+          ],
+          [
+            0,
+            48,
+            0
+          ],
+          [
+            0,
+            0,
+            7
+          ]
+        ]
+      }
+    },
+    "LoRA (r=8)": {
+      "rank": 8,
+      "trainable_params": 4399104,
+      "total_params": 498431872,
+      "trainable_pct": 0.8825888244963597,
+      "train_time_sec": 557.5695308749564,
+      "eval_time_sec": 39.64976520894561,
+      "train_loss_curve": [
+        0.22790378133455913,
+        0.012718655727803707,
+        0.009741992751757304
+      ],
+      "val_loss_curve": [
+        0.028151120292022824,
+        0.015922536491416395,
+        0.012241844437085092
+      ],
+      "best_epoch": 3,
+      "metrics": {
+        "n_samples": 100,
+        "json_valid_rate": 1.0,
+        "category_acc": 1.0,
+        "category_macro_f1": 1.0,
+        "category_weighted_f1": 1.0,
+        "tier_acc": 1.0,
+        "persistence_acc": 0.83,
+        "asymmetry_acc": 0.59,
+        "risk_acc": 0.82,
+        "all_class_exact": 0.5,
+        "summary_factuality": 1.0,
+        "confusion_labels": [
+          "Moderate",
+          "Strong",
+          "Severe"
+        ],
+        "confusion_matrix": [
+          [
+            45,
+            0,
+            0
+          ],
+          [
+            0,
+            48,
+            0
+          ],
+          [
+            0,
+            0,
+            7
+          ]
+        ]
+      }
+    },
+    "LoRA (r=16)": {
+      "rank": 16,
+      "trainable_params": 8798208,
+      "total_params": 502830976,
+      "trainable_pct": 1.7497346861940344,
+      "train_time_sec": 535.4443723339355,
+      "eval_time_sec": 53.9500117090065,
+      "train_loss_curve": [
+        0.2560455315435926,
+        0.013321706932038069,
+        0.009133427791918317
+      ],
+      "val_loss_curve": [
+        0.034760380163788795,
+        0.014516353257931769,
+        0.010263285774271935
+      ],
+      "best_epoch": 3,
+      "metrics": {
+        "n_samples": 100,
+        "json_valid_rate": 1.0,
+        "category_acc": 1.0,
+        "category_macro_f1": 1.0,
+        "category_weighted_f1": 1.0,
+        "tier_acc": 1.0,
+        "persistence_acc": 0.99,
+        "asymmetry_acc": 0.59,
+        "risk_acc": 0.97,
+        "all_class_exact": 0.57,
+        "summary_factuality": 1.0,
+        "confusion_labels": [
+          "Moderate",
+          "Strong",
+          "Severe"
+        ],
+        "confusion_matrix": [
+          [
+            45,
+            0,
+            0
+          ],
+          [
+            0,
+            48,
+            0
+          ],
+          [
+            0,
+            0,
+            7
+          ]
+        ]
+      }
+    }
+  }
+}

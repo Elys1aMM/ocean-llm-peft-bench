@@ -1,0 +1,50 @@
+{
+  "source_nc": "/Users/mac/.gemini/antigravity/brain/b711c174-8ee6-44d0-8b5f-ba30354b11a9/scratch/mhw-forecast-bench/data/raw/oisst_scs_2002_2024.nc",
+  "raw_event_counts": {
+    "train": 2809,
+    "val": 856,
+    "test": 1750
+  },
+  "sampled_counts": {
+    "train": 240,
+    "val": 60,
+    "test": 100
+  },
+  "category_distribution": {
+    "train": {
+      "Moderate": 121,
+      "Strong": 115,
+      "Severe": 4
+    },
+    "val": {
+      "Moderate": 23,
+      "Strong": 29,
+      "Severe": 8
+    },
+    "test": {
+      "Strong": 48,
+      "Severe": 7,
+      "Moderate": 45
+    }
+  },
+  "risk_distribution": {
+    "train": {
+      "High": 99,
+      "Elevated": 22,
+      "Low": 98,
+      "Critical": 21
+    },
+    "val": {
+      "Low": 17,
+      "Elevated": 5,
+      "High": 14,
+      "Critical": 24
+    },
+    "test": {
+      "Critical": 28,
+      "Low": 28,
+      "High": 30,
+      "Elevated": 14
+    }
+  }
+}

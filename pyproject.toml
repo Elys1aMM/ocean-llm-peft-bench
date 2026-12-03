@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ocean-llm-peft-bench"
+version = "0.1.0"
+description = "Controlled PEFT / LoRA rank ablation benchmark for structured marine heatwave scientific diagnostics with Qwen2.5"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+  {name = "Yao (Elys1aMM)"}
+]
+dependencies = [
+  "torch>=2.2",
+  "transformers>=4.45",
+  "peft>=0.12",
+  "accelerate>=0.33",
+  "numpy>=1.26",
+  "pandas>=2.1",
+  "matplotlib>=3.8",
+  "pyyaml>=6.0",
+  "xarray>=2024.1",
+  "netCDF4>=1.6",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

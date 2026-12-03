@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+.venv*/
+venv/
+
+# Model checkpoints & large binaries
+checkpoints/
+*.safetensors
+*.pt
+*.pth
+*.bin
+
+# OS & editor
+.DS_Store
+.vscode/
+.idea/
