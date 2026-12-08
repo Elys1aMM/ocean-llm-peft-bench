@@ -1,5 +1,5 @@
 {
-  "source_nc": "/Users/mac/.gemini/antigravity/brain/b711c174-8ee6-44d0-8b5f-ba30354b11a9/scratch/mhw-forecast-bench/data/raw/oisst_scs_2002_2024.nc",
+  "source_nc": "oisst_scs_2002_2024.nc",
   "raw_event_counts": {
     "train": 2809,
     "val": 856,

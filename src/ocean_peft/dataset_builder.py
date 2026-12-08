@@ -198,6 +198,24 @@ def stratified_sample(
     return selected[:n_target]
 
 
+def _portable_source_path(nc_path: str | Path, base_dir: Path | None = None) -> str:
+    """Return a repo-relative POSIX path when inside the repo, else the bare filename."""
+    p = Path(nc_path)
+    if not p.is_absolute():
+        return p.as_posix()
+    resolved = p.resolve()
+    roots: list[Path] = []
+    if base_dir is not None:
+        roots.append(base_dir)
+    roots.extend([Path.cwd(), Path(__file__).resolve().parents[2]])
+    for root in roots:
+        try:
+            return resolved.relative_to(root.resolve()).as_posix()
+        except ValueError:
+            continue
+    return p.name
+
+
 def build_datasets_from_netcdf(
     nc_path: str | Path,
     out_dir: str | Path,
@@ -252,7 +270,7 @@ def build_datasets_from_netcdf(
         return dict(Counter(str(r["target"][field]) for r in rows))
 
     stats = {
-        "source_nc": str(nc_path),
+        "source_nc": _portable_source_path(nc_path),
         "raw_event_counts": {"train": len(train_all), "val": len(val_all), "test": len(test_all)},
         "sampled_counts": {"train": len(train_sampled), "val": len(val_sampled), "test": len(test_sampled)},
         "category_distribution": {
