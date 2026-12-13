@@ -4,9 +4,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-1f2937.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-1f2937.svg)](pyproject.toml)
 
-A controlled **PEFT / LoRA rank ablation** benchmark (`Zero-Shot` vs. `3-Shot` vs. `LoRA r=4, 8, 16`) evaluating **Qwen2.5-0.5B-Instruct** on structured **Marine Heatwave (MHW) scientific diagnostics** derived from real **NOAA OISST v2.1** South China Sea observations (`2002–2024`).
+A controlled study of **compact-LLM (`0.5B`) PEFT / LoRA adaptation** (`Zero-Shot` vs. `3-Shot` vs. `LoRA r=4, 8, 16`) evaluating **Qwen2.5-0.5B-Instruct** on structured **Marine Heatwave (MHW) scientific diagnostic JSON reporting** derived from real **NOAA OISST v2.1** South China Sea observations (`2002–2024`).
 
-> Companion repository to [`Elys1aMM/mhw-forecast-bench`](https://github.com/Elys1aMM/mhw-forecast-bench): while `mhw-forecast-bench` benchmarks continuous SST anomaly and MHW event forecasting, `ocean-llm-peft-bench` takes the real Hobday-detected South China Sea MHW events and benchmarks parameter-efficient adaptation of compact LLMs for multi-rule scientific classification and grounded diagnostic reporting.
+> **Scope & Companion Context**: Companion repository to [`Elys1aMM/mhw-forecast-bench`](https://github.com/Elys1aMM/mhw-forecast-bench). Because the target diagnostic fields follow deterministic Hobday rules over the input telemetry, a pure Python rule function achieves `100%` accuracy by construction; this benchmark does not claim LLMs outperform rule engines, and instead isolates how low-rank adaptation improves multi-rule structured output reliability on compact (`0.5B`) LLMs and where token-level fine-tuning still fails (explicit `Rule-Based` and `DecisionTree` baselines are tracked in `#3`).
 
 ---
 
@@ -43,9 +43,9 @@ All LoRA models adapt attention + MLP projections (`q_proj`, `k_proj`, `v_proj`,
 
 ### Key Empirical Findings
 
-1. **Prompting alone fails multi-rule scientific synthesis on 0.5B models**: Both `Zero-Shot` (`44.0%`) and `3-Shot` (`45.0%`) collapse almost entirely to predicting `Moderate` (`macro-F1 ≈ 0.20–0.21`), misclassifying all `48` Strong and `7` Severe test events, and `Zero-Shot` achieves only `5.0%` summary factuality.
-2. **Ultra-low-rank LoRA (`r=4`, `0.44%` trainable parameters) unlocks domain rule execution**: Training on just `240` examples boosts `Hobday Category` accuracy from `45.0%` to `99.0%`, `Persistence` to `100.0%`, `Operational Risk` to `94.0%`, and `Summary Factuality` to `99.0%`.
-3. **Rank scaling (`r=4 → 16`) vs. multiplicative arithmetic bottleneck**: `LoRA (r=16)` reaches **100.0%** on `Hobday Category`, `Severity Tier`, and `Summary Factuality` (including `7/7` rare Severe events) and `97.0%` on `Operational Risk`. Across all ranks, `asymmetry_profile` plateaus at `59.0%` because evaluating `onset_rate > 1.15 * decline_rate` over 3-decimal floats requires explicit multiplicative arithmetic that token-level LoRA on a 0.5B backbone does not reliably learn without tool/code execution or pre-computed ratio flags.
+1. **Prompting alone fails multi-rule structured synthesis on 0.5B models**: Both `Zero-Shot` (`44.0%`) and `3-Shot` (`45.0%`) collapse almost entirely to predicting `Moderate` (`macro-F1 ≈ 0.20–0.21`), misclassifying all `48` Strong and `7` Severe test events, while `Zero-Shot` achieves only `5.0%` template-grounded summary factuality.
+2. **Low-rank LoRA (`r=4`, `0.44%` trainable parameters) unlocks multi-field JSON compliance**: Training on `240` examples lifts `Hobday Category` accuracy from `45.0%` to `99.0%`, `Persistence` to `100.0%`, `Operational Risk` to `94.0%`, and fixed-template `Summary Factuality` to `99.0%`.
+3. **Rank comparisons (`r=4, 8, 16`) show single-seed variance and `asymmetry_profile` remains unresolved at `59.0%`**: On `n = 100` test examples (`1% = 1` sample), small shifts such as `99%` vs. `100%` and the non-monotonic `Operational Risk` drop from `94.0%` (`r=4`) to `82.0%` (`r=8`) reflect single-seed variance (3-seed `mean ± std` tracked in `#5`). Meanwhile, `Zero-Shot` and all three LoRA ranks score exactly **`59.0%`** on `asymmetry_profile`: in the `n = 100` test split, `Slow-Onset / Rapid-Decline` accounts for `59/100` events (`30` `Rapid-Onset / Slow-Decline`, `11` `Symmetric`), whereas `train` (`n = 240`) has `Rapid-Onset / Slow-Decline` as its majority class (`120` vs. `102` vs. `18`). This exact `59.0%` plateau is therefore consistent with majority-class collapse rather than verified rule learning; isolating the `1.15×` floating-point ratio hypothesis via a pre-computed `onset / decline` ratio prompt ablation is tracked in `#4`.
 
 ---
 
@@ -72,6 +72,17 @@ All LoRA models adapt attention + MLP projections (`q_proj`, `k_proj`, `v_proj`,
 
 ### Per-Field Accuracy & Hobday Confusion Matrix (`LoRA r=16`)
 ![Error breakdown and confusion matrix](figures/error_breakdown.png)
+
+---
+
+## Limitations
+
+- **Deterministic rubric & missing non-LLM baselines**: All diagnostic fields are deterministic functions of the structured telemetry, meaning a pure Python rule baseline achieves `100%` accuracy; this study evaluates structured output adaptation in compact LLMs rather than competing against rule/tabular models (`Rule-Based` and `DecisionTree` baselines tracked in `#3`).
+- **Fixed-template `Summary Factuality`**: `diagnostic_summary` uses a fixed template, so `99%–100%` factuality reflects faithful copying of numbers and predicted labels rather than open-ended oceanographic reasoning (metric separation tracked in `#3`).
+- **Small test set (`n = 100`) & single random seed**: Each `1%` equals a single test event, and non-monotonic rank differences (`r=4` `94.0%` vs `r=8` `82.0%` Risk) indicate single-seed variance (3-seed `mean ± std` evaluation tracked in `#5`).
+- **Spatial autocorrelation across grid-cell events & scarce `Severe` training cases**: Adjacent grid cells from the same regional MHW episode can appear across splits, reducing effective sample independence, and `train` includes only `4` `Severe` events (episode-grouped splitting tracked in `#4`).
+- **Unisolated `asymmetry_profile` (`59%`) bottleneck**: Exact `59.0%` accuracy matches test-set majority-class prevalence under train→test distribution shift (`120` Rapid-Onset in train vs `59` Slow-Onset in test); a controlled prompt ablation supplying the pre-computed `onset / decline` ratio is tracked in `#4`.
+- **Single compact backbone & loose forecast coupling**: Currently evaluates only `Qwen2.5-0.5B-Instruct` with standard LoRA (`0.5B`) and shares only the OISST dataset with `mhw-forecast-bench`; sample-size/DoRA ablations are tracked in `#5`, while larger backbones (`1.5B`/`7B`) and live `mhw-forecast-bench` tool-calling integration remain future work.
 
 ---
 
@@ -108,7 +119,7 @@ ocean-llm-peft-bench/
 │   ├── mhw_diagnostics_train.jsonl        # 240 chronological train events (2002-2017)
 │   ├── mhw_diagnostics_val.jsonl          # 60 chronological val events (2018-2020)
 │   └── mhw_diagnostics_test.jsonl         # 100 chronological test events (2021-2024)
-├── figures/                               # Generated publication-grade PNG charts
+├── figures/                               # Generated benchmark PNG charts
 ├── results/
 │   ├── ablation_metrics.json              # Full metrics, loss curves, confusion matrices
 │   ├── ablation_summary.csv               # Tabular summary across all 5 conditions
@@ -122,7 +133,7 @@ ocean-llm-peft-bench/
 │   ├── lora_runner.py                     # Prompt masking, MPS/CUDA LoRA loop & generation
 │   ├── plotting.py                        # Matplotlib visualizations
 │   └── schema.py                          # Deterministic rubric & compact prompt formatter
-└── tests/                                 # Unit tests for schema, evaluator, and sampler
+└── tests/                                 # Unit tests for schema, evaluator, sampler, and path hygiene
 ```
 
 ---
