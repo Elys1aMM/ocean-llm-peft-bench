@@ -6,7 +6,7 @@
 
 A controlled study of **compact-LLM (`0.5B`) PEFT / LoRA adaptation** (`Zero-Shot` vs. `3-Shot` vs. `LoRA r=4, 8, 16`) evaluating **Qwen2.5-0.5B-Instruct** on structured **Marine Heatwave (MHW) scientific diagnostic JSON reporting** derived from real **NOAA OISST v2.1** South China Sea observations (`2002–2024`).
 
-> **Scope & Companion Context**: Companion repository to [`Elys1aMM/mhw-forecast-bench`](https://github.com/Elys1aMM/mhw-forecast-bench). Because the target diagnostic fields follow deterministic Hobday rules over the input telemetry, a pure Python rule function achieves `100%` accuracy by construction; this benchmark does not claim LLMs outperform rule engines, and instead isolates how low-rank adaptation improves multi-rule structured output reliability on compact (`0.5B`) LLMs and where token-level fine-tuning still fails (explicit `Rule-Based` and `DecisionTree` baselines are tracked in `#3`).
+> **Scope & Companion Context**: Companion repository to [`Elys1aMM/mhw-forecast-bench`](https://github.com/Elys1aMM/mhw-forecast-bench). Because the target diagnostic fields follow deterministic Hobday rules over the input telemetry, a pure Python rule function achieves `100%` accuracy by construction (`Rule-Based (Python)` and `DecisionTree (Tabular)` baselines are included directly in the benchmark table). Rather than claiming compact LLMs outperform rule or tree models on clean tabular features, this study isolates how parameter-efficient adaptation improves multi-rule structured JSON compliance on `0.5B` LLMs and where token-level fine-tuning still falls short.
 
 ---
 
@@ -29,23 +29,27 @@ Given structured physical event telemetry (subregion, season, dates, duration, `
 
 ---
 
-## Ablation Results (`Qwen/Qwen2.5-0.5B-Instruct`, Test `n = 100`)
+## Ablation Results (Non-LLM Baselines vs. `Qwen/Qwen2.5-0.5B-Instruct`, Test `n = 100`)
 
-All LoRA models adapt attention + MLP projections (`q_proj`, `k_proj`, `v_proj`, `o_proj`, `gate_proj`, `up_proj`, `down_proj`) with `lora_alpha = 2r`, `dropout = 0.05`, assistant-only cross-entropy loss masking (`max_seq_len = 576`, zero truncation), `epochs = 3`, `batch_size = 8`, `lr = 3e-4` on Apple M1 Max MPS (`bfloat16`). Best score per column is in **bold**.
+All LoRA models adapt attention + MLP projections (`q_proj`, `k_proj`, `v_proj`, `o_proj`, `gate_proj`, `up_proj`, `down_proj`) with `lora_alpha = 2r`, `dropout = 0.05`, assistant-only cross-entropy loss masking (`max_seq_len = 576`, zero truncation), `epochs = 3`, `batch_size = 8`, `lr = 3e-4` on Apple M1 Max MPS (`bfloat16`). Best score among the **compact-LLM conditions** is in **bold** (`Rule-Based` is the `100%` deterministic oracle; `DecisionTree` fits 5 per-field trees totaling `67` nodes on the `240` training events).
 
-| Condition | Trainable Params | % Params | Train Time | JSON Valid | Hobday Cat Acc | Cat Macro-F1 | Tier Acc | Persist Acc | Asym Acc | Risk Acc | All-Class Exact | Summary Factuality |
+| Condition | Params / Nodes | Train Time | JSON Valid | Hobday Cat Acc | Cat Macro-F1 | Tier Acc | Persist Acc | Asym Acc | Risk Acc | Rule Mean Acc | All-Class Exact | Template Slot Copy* |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Zero-Shot** | 0 | 0.00% | — | 99.0% | 44.0% | 0.2037 | 0.0% | 41.0% | **59.0%** | 30.0% | 0.0% | 5.0% |
-| **3-Shot** | 0 | 0.00% | — | **100.0%** | 45.0% | 0.2069 | 29.0% | 31.0% | 30.0% | 34.0% | 8.0% | 45.0% |
-| **LoRA (`r=4`)** | 2,199,552 | 0.44% | 532.5s | **100.0%** | 99.0% | 0.9928 | 99.0% | **100.0%** | **59.0%** | 94.0% | 56.0% | 99.0% |
-| **LoRA (`r=8`)** | 4,399,104 | 0.88% | 557.6s | **100.0%** | **100.0%** | **1.0000** | **100.0%** | 83.0% | **59.0%** | 82.0% | 50.0% | **100.0%** |
-| **LoRA (`r=16`)** | 8,798,208 | 1.75% | 535.4s | **100.0%** | **100.0%** | **1.0000** | **100.0%** | 99.0% | **59.0%** | **97.0%** | **57.0%** | **100.0%** |
+| *Rule-Based (Python)* | *0* | *—* | *100.0%* | *100.0%* | *1.0000* | *100.0%* | *100.0%* | *100.0%* | *100.0%* | *100.0%* | *100.0%* | *100.0%* |
+| *DecisionTree (Tabular)* | *67 nodes* | *0.007s* | *100.0%* | *100.0%* | *1.0000* | *100.0%* | *100.0%* | *80.0%* | *100.0%* | *96.0%* | *80.0%* | *100.0%* |
+| **Zero-Shot** | 0 | — | 99.0% | 44.0% | 0.2037 | 0.0% | 41.0% | **59.0%** | 30.0% | 34.8% | 0.0% | 5.0% |
+| **3-Shot** | 0 | — | **100.0%** | 45.0% | 0.2069 | 29.0% | 31.0% | 30.0% | 34.0% | 33.8% | 8.0% | 45.0% |
+| **LoRA (`r=4`)** | 2,199,552 (0.44%) | 532.5s | **100.0%** | 99.0% | 0.9928 | 99.0% | **100.0%** | **59.0%** | 94.0% | 90.2% | 56.0% | 99.0% |
+| **LoRA (`r=8`)** | 4,399,104 (0.88%) | 557.6s | **100.0%** | **100.0%** | **1.0000** | **100.0%** | 83.0% | **59.0%** | 82.0% | 84.8% | 50.0% | **100.0%** |
+| **LoRA (`r=16`)** | 8,798,208 (1.75%) | 535.4s | **100.0%** | **100.0%** | **1.0000** | **100.0%** | 99.0% | **59.0%** | **97.0%** | **91.0%** | **57.0%** | **100.0%** |
+
+*\*Metric Separation*: **`JSON Valid`** checks JSON syntax and required keys; **`Rule Mean Acc`** (mean of the 5 classification fields) and **`All-Class Exact`** measure multi-rule classification accuracy; **`Template Slot Copy*`** (`summary_template_slot_acc`) verifies only deterministic copying of input numbers and category labels into the fixed `diagnostic_summary` template rather than open-ended physical reasoning.
 
 ### Key Empirical Findings
 
-1. **Prompting alone fails multi-rule structured synthesis on 0.5B models**: Both `Zero-Shot` (`44.0%`) and `3-Shot` (`45.0%`) collapse almost entirely to predicting `Moderate` (`macro-F1 ≈ 0.20–0.21`), misclassifying all `48` Strong and `7` Severe test events, while `Zero-Shot` achieves only `5.0%` template-grounded summary factuality.
-2. **Low-rank LoRA (`r=4`, `0.44%` trainable parameters) unlocks multi-field JSON compliance**: Training on `240` examples lifts `Hobday Category` accuracy from `45.0%` to `99.0%`, `Persistence` to `100.0%`, `Operational Risk` to `94.0%`, and fixed-template `Summary Factuality` to `99.0%`.
-3. **Rank comparisons (`r=4, 8, 16`) show single-seed variance and `asymmetry_profile` remains unresolved at `59.0%`**: On `n = 100` test examples (`1% = 1` sample), small shifts such as `99%` vs. `100%` and the non-monotonic `Operational Risk` drop from `94.0%` (`r=4`) to `82.0%` (`r=8`) reflect single-seed variance (3-seed `mean ± std` tracked in `#5`). Meanwhile, `Zero-Shot` and all three LoRA ranks score exactly **`59.0%`** on `asymmetry_profile`: in the `n = 100` test split, `Slow-Onset / Rapid-Decline` accounts for `59/100` events (`30` `Rapid-Onset / Slow-Decline`, `11` `Symmetric`), whereas `train` (`n = 240`) has `Rapid-Onset / Slow-Decline` as its majority class (`120` vs. `102` vs. `18`). This exact `59.0%` plateau is therefore consistent with majority-class collapse rather than verified rule learning; isolating the `1.15×` floating-point ratio hypothesis via a pre-computed `onset / decline` ratio prompt ablation is tracked in `#4`.
+1. **Non-LLM baselines anchor the true task ceiling**: When structured numeric telemetry is already extracted, `Rule-Based (Python)` achieves `100.0%` across every metric (`0.0004s`), and a lightweight 67-node `DecisionTree (Tabular)` reaches `96.0%` 5-field mean accuracy (`100.0%` on category, tier, persistence, and risk; `80.0%` on asymmetry with `Macro-F1 = 0.7036`; `80.0%` all-class exact in `0.0067s`), outperforming every `0.5B` LLM condition.
+2. **Prompting alone fails multi-rule synthesis on 0.5B models**: Both `Zero-Shot` (`34.8%` 5-field mean, `44.0%` category acc) and `3-Shot` (`33.8%` 5-field mean, `45.0%` category acc) collapse almost entirely to predicting `Moderate` (`macro-F1 ≈ 0.20–0.21`), misclassifying all `48` Strong and `7` Severe test events, while `Zero-Shot` achieves only `5.0%` template slot-copy accuracy.
+3. **Low-rank LoRA (`r=4` → `r=16`) closes 4 of 5 rule gaps while lagging tabular trees on `asymmetry_profile`**: Training on `240` examples lifts 5-field mean accuracy from `33.8%–34.8%` to `90.2%–91.0%` (`100.0%` category/tier/template slot-copy at `r=16`). However, on `n = 100` (`1% = 1` event), rank differences such as `Operational Risk` (`94.0%` at `r=4` vs `82.0%` at `r=8`) reflect single-seed variance (3-seed `mean ± std` tracked in `#5`). Meanwhile, all LLM runs stay at `59.0%` on `asymmetry_profile` (behind `DecisionTree`'s `80.0%`): in test, `Slow-Onset / Rapid-Decline` is `59/100` (`30` Rapid-Onset, `11` Symmetric), whereas train (`n = 240`) has `120` Rapid-Onset vs `102` Slow-Onset vs `18` Symmetric, consistent with majority-class collapse pending the pre-computed ratio prompt ablation in `#4`.
 
 ---
 
@@ -53,7 +57,7 @@ All LoRA models adapt attention + MLP projections (`q_proj`, `k_proj`, `v_proj`,
 
 **Input**: `46`-day event in `Southern SCS` (`11.12N, 112.12E`, `SON Autumn`), `max=+2.85C`, `cum=67.99C-days`, `ratio=3.73x`, `onset=0.068C/d`, `decline=0.103C/d`.
 
-| Method | Category / Tier | Persistence / Asymmetry | Risk | Summary Factuality |
+| Method | Category / Tier | Persistence / Asymmetry | Risk | Template Slot Copy |
 | :--- | :--- | :--- | :--- | :--- |
 | **Ground Truth** | `Severe` (`Category III`) | `Prolonged` / `Slow-Onset / Rapid-Decline` | `Critical` | `46`-day `Category III (Severe)`, `+2.85 C`, `3.73x` |
 | **Zero-Shot** | `Moderate` (`I`) ❌ | `Extended` ❌ / `Slow-Onset / Rapid-Decline` ✅ | `High` ❌ | Hallucinated *"lasting for 3 days"* ❌ |
@@ -77,9 +81,9 @@ All LoRA models adapt attention + MLP projections (`q_proj`, `k_proj`, `v_proj`,
 
 ## Limitations
 
-- **Deterministic rubric & missing non-LLM baselines**: All diagnostic fields are deterministic functions of the structured telemetry, meaning a pure Python rule baseline achieves `100%` accuracy; this study evaluates structured output adaptation in compact LLMs rather than competing against rule/tabular models (`Rule-Based` and `DecisionTree` baselines tracked in `#3`).
-- **Fixed-template `Summary Factuality`**: `diagnostic_summary` uses a fixed template, so `99%–100%` factuality reflects faithful copying of numbers and predicted labels rather than open-ended oceanographic reasoning (metric separation tracked in `#3`).
-- **Small test set (`n = 100`) & single random seed**: Each `1%` equals a single test event, and non-monotonic rank differences (`r=4` `94.0%` vs `r=8` `82.0%` Risk) indicate single-seed variance (3-seed `mean ± std` evaluation tracked in `#5`).
+- **Deterministic rubric**: All diagnostic fields are deterministic functions of the structured telemetry (`Rule-Based (Python)` achieves `100%`, and `DecisionTree` reaches `96.0%` rule mean accuracy); this benchmark evaluates structured output adaptation in compact LLMs rather than claiming LLMs beat deterministic rules or tabular trees.
+- **Fixed-template summary evaluation**: `diagnostic_summary` follows a rigid template, so `99%–100%` `Template Slot Copy*` (`summary_template_slot_acc`) verifies faithful number/label copying rather than open-ended physical reasoning.
+- **Small test set (`n = 100`) & single random seed**: Each `1%` equals a single test event, and non-monotonic rank differences (`r=4` `94.0%` vs `r=8` `82.0%` Risk) reflect single-seed variance (3-seed `mean ± std` evaluation tracked in `#5`).
 - **Spatial autocorrelation across grid-cell events & scarce `Severe` training cases**: Adjacent grid cells from the same regional MHW episode can appear across splits, reducing effective sample independence, and `train` includes only `4` `Severe` events (episode-grouped splitting tracked in `#4`).
 - **Unisolated `asymmetry_profile` (`59%`) bottleneck**: Exact `59.0%` accuracy matches test-set majority-class prevalence under train→test distribution shift (`120` Rapid-Onset in train vs `59` Slow-Onset in test); a controlled prompt ablation supplying the pre-computed `onset / decline` ratio is tracked in `#4`.
 - **Single compact backbone & loose forecast coupling**: Currently evaluates only `Qwen2.5-0.5B-Instruct` with standard LoRA (`0.5B`) and shares only the OISST dataset with `mhw-forecast-bench`; sample-size/DoRA ablations are tracked in `#5`, while larger backbones (`1.5B`/`7B`) and live `mhw-forecast-bench` tool-calling integration remain future work.
@@ -99,9 +103,12 @@ pip install -e ".[dev]"
 # 1. Run unit tests (synthetic events, no model download required)
 pytest -v
 
-# 2. Reproduce full Zero-Shot, 3-Shot, and LoRA r=4, 8, 16 ablation
+# 2. Reproduce full non-LLM baselines, Zero-Shot, 3-Shot, and LoRA r=4, 8, 16 ablation
 #    using the committed chronological JSONL splits in data/
 python scripts/run_ablation.py
+
+# (Or run only the fast non-LLM baselines and merge with saved LLM results)
+python scripts/run_ablation.py --baselines-only
 ```
 
 *(Optional: to regenerate `data/mhw_diagnostics_{train,val,test}.jsonl` from scratch, point `scripts/build_dataset.py --nc <path-to-oisst_scs_2002_2024.nc>` at the NetCDF cube produced by [`mhw-forecast-bench`](https://github.com/Elys1aMM/mhw-forecast-bench).)*
@@ -122,18 +129,19 @@ ocean-llm-peft-bench/
 ├── figures/                               # Generated benchmark PNG charts
 ├── results/
 │   ├── ablation_metrics.json              # Full metrics, loss curves, confusion matrices
-│   ├── ablation_summary.csv               # Tabular summary across all 5 conditions
+│   ├── ablation_summary.csv               # Tabular summary across all 7 conditions
 │   └── sample_predictions.json            # Side-by-side test outputs across categories
 ├── scripts/
 │   ├── build_dataset.py                   # Extracts Hobday MHW JSONL splits from OISST NetCDF
 │   └── run_ablation.py                    # End-to-end evaluation, LoRA training & plotting
 ├── src/ocean_peft/
+│   ├── baselines.py                       # Rule-Based (Python) & DecisionTree (Tabular) baselines
 │   ├── dataset_builder.py                 # Hobday grid extraction & stratified sampling
-│   ├── evaluator.py                       # JSON extraction, F1, exact match & factuality
+│   ├── evaluator.py                       # JSON extraction, rule metrics, & template slot-copy checks
 │   ├── lora_runner.py                     # Prompt masking, MPS/CUDA LoRA loop & generation
 │   ├── plotting.py                        # Matplotlib visualizations
 │   └── schema.py                          # Deterministic rubric & compact prompt formatter
-└── tests/                                 # Unit tests for schema, evaluator, sampler, and path hygiene
+└── tests/                                 # Unit tests for baselines, schema, evaluator, sampler, and path hygiene
 ```
 
 ---

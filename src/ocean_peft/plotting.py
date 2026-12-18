@@ -1,4 +1,4 @@
-"""Publication-grade academic Matplotlib figures for PEFT / LoRA ablation results."""
+"""Academic Matplotlib figures for PEFT / LoRA ablation results."""
 
 from __future__ import annotations
 
@@ -9,6 +9,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 PALETTE = {
+    "Rule-Based (Python)": "#059669",
+    "DecisionTree (Tabular)": "#D97706",
     "Zero-Shot": "#64748B",
     "3-Shot": "#3B82A6",
     "LoRA (r=4)": "#2A9D8F",
@@ -44,28 +46,50 @@ def _configure_style() -> None:
 
 
 def plot_ablation_overview(payload: Dict[str, object], out_path: str | Path) -> Path:
-    """Grouped bar chart comparing Zero-Shot, 3-Shot, and LoRA r=4,8,16."""
+    """Grouped bar chart comparing non-LLM baselines, Zero-Shot, 3-Shot, and LoRA r=4,8,16."""
     _configure_style()
     conditions = list(payload["conditions"].keys())
     metric_specs = [
-        ("json_valid_rate", "JSON Schema Valid"),
-        ("category_acc", "Hobday Category Acc"),
-        ("risk_acc", "Risk Tier Acc"),
-        ("summary_factuality", "Summary Factuality"),
-        ("all_class_exact", "All-Class Exact"),
+        ("json_valid_rate", "JSON Schema\nValid"),
+        ("classification_mean_acc", "5-Field Rule\nMean Acc"),
+        ("risk_acc", "Operational\nRisk Acc"),
+        ("all_class_exact", "All-Class\nExact"),
+        ("summary_template_slot_acc", "Template Slot\nCopy Acc*"),
     ]
 
     x = np.arange(len(metric_specs))
-    width = 0.15
-    offsets = (np.arange(len(conditions)) - (len(conditions) - 1) / 2.0) * width
+    n_conds = len(conditions)
+    width = 0.78 / max(n_conds, 1)
+    offsets = (np.arange(n_conds) - (n_conds - 1) / 2.0) * width
 
-    fig, ax = plt.subplots(figsize=(11.5, 5.4))
+    fig, ax = plt.subplots(figsize=(12.6, 5.7))
     for i, cond in enumerate(conditions):
-        vals = [100.0 * payload["conditions"][cond]["metrics"][k] for k, _ in metric_specs]
+        m_dict = payload["conditions"][cond]["metrics"]
+        vals = []
+        for k, _ in metric_specs:
+            if k == "classification_mean_acc" and k not in m_dict:
+                vals.append(
+                    100.0
+                    * float(
+                        np.mean(
+                            [
+                                m_dict["category_acc"],
+                                m_dict["tier_acc"],
+                                m_dict["persistence_acc"],
+                                m_dict["asymmetry_acc"],
+                                m_dict["risk_acc"],
+                            ]
+                        )
+                    )
+                )
+            elif k == "summary_template_slot_acc" and k not in m_dict:
+                vals.append(100.0 * m_dict["summary_factuality"])
+            else:
+                vals.append(100.0 * m_dict[k])
         bars = ax.bar(
             x + offsets[i],
             vals,
-            width=width * 0.92,
+            width=width * 0.90,
             label=cond,
             color=PALETTE.get(cond, "#1B365D"),
             zorder=3,
@@ -77,7 +101,7 @@ def plot_ablation_overview(payload: Dict[str, object], out_path: str | Path) -> 
                 f"{val:.0f}",
                 ha="center",
                 va="bottom",
-                fontsize=7.5,
+                fontsize=7.0,
                 color="#334155",
             )
 
@@ -85,12 +109,14 @@ def plot_ablation_overview(payload: Dict[str, object], out_path: str | Path) -> 
     ax.set_xticks(x)
     ax.set_xticklabels([label for _, label in metric_specs])
     ax.set_ylabel("Score (%)")
-    ax.set_ylim(0, 112)
+    ax.set_ylim(0, 114)
     ax.set_title(
-        f"Qwen2.5-0.5B-Instruct Ablation on South China Sea MHW Diagnostics (Test n={n_test})",
-        pad=14,
+        f"Non-LLM Baselines vs. Qwen2.5-0.5B-Instruct PEFT Ablation (Test n={n_test})\n"
+        "*Template Slot Copy checks fixed-template number/label copying, not open-ended reasoning",
+        pad=12,
+        fontsize=11.0,
     )
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.11), ncol=5, fontsize=9.5)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=4, fontsize=9.0)
     fig.tight_layout()
 
     out = Path(out_path)
@@ -137,7 +163,10 @@ def plot_error_breakdown(payload: Dict[str, object], out_path: str | Path) -> Pa
     """Plot per-field accuracy comparison and Hobday category confusion matrix for best LoRA."""
     _configure_style()
     best_lora = str(payload["best_lora_condition"])
-    compare = ["Zero-Shot", "3-Shot", best_lora]
+    if "DecisionTree (Tabular)" in payload["conditions"]:
+        compare = ["DecisionTree (Tabular)", "Zero-Shot", "3-Shot", best_lora]
+    else:
+        compare = ["Zero-Shot", "3-Shot", best_lora]
     fields = [
         ("category_acc", "Hobday\nCategory"),
         ("tier_acc", "Severity\nTier"),
@@ -146,20 +175,22 @@ def plot_error_breakdown(payload: Dict[str, object], out_path: str | Path) -> Pa
         ("risk_acc", "Operational\nRisk"),
     ]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.7), gridspec_kw={"width_ratios": [1.35, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.8), gridspec_kw={"width_ratios": [1.38, 1.0]})
 
     x = np.arange(len(fields))
-    w = 0.24
+    n_cmp = len(compare)
+    w = 0.76 / n_cmp
+    offsets = (np.arange(n_cmp) - (n_cmp - 1) / 2.0) * w
     for i, cond in enumerate(compare):
         vals = [100.0 * payload["conditions"][cond]["metrics"][k] for k, _ in fields]
-        ax1.bar(x + (i - 1) * w, vals, width=w * 0.92, color=PALETTE.get(cond, "#1B365D"), label=cond, zorder=3)
+        ax1.bar(x + offsets[i], vals, width=w * 0.90, color=PALETTE.get(cond, "#1B365D"), label=cond, zorder=3)
 
     ax1.set_xticks(x)
     ax1.set_xticklabels([lbl for _, lbl in fields])
     ax1.set_ylabel("Accuracy (%)")
-    ax1.set_ylim(0, 118)
+    ax1.set_ylim(0, 126)
     ax1.set_title("Per-Field Diagnostic Accuracy")
-    ax1.legend(loc="upper left", ncol=3, fontsize=8.8)
+    ax1.legend(loc="upper left", ncol=2, fontsize=8.5)
 
     cm = np.asarray(payload["conditions"][best_lora]["metrics"]["confusion_matrix"], dtype=int)
     labels = payload["conditions"][best_lora]["metrics"]["confusion_labels"]

@@ -15,6 +15,7 @@ import torch
 from torch.utils.data import DataLoader, Dataset
 from transformers import AutoModelForCausalLM, AutoTokenizer, get_cosine_schedule_with_warmup
 
+from ocean_peft.baselines import run_non_llm_baselines
 from ocean_peft.evaluator import evaluate_predictions
 from ocean_peft.schema import (
     SYSTEM_PROMPT,
@@ -243,7 +244,9 @@ def run_ablation_suite(
     lora_cfg = cfg["lora"]
     tr_cfg = cfg["training"]
 
-    all_conditions: Dict[str, Dict[str, object]] = {}
+    all_conditions: Dict[str, Dict[str, object]] = run_non_llm_baselines(
+        train_rows, test_rows, seed=int(tr_cfg["seed"])
+    )
     sample_outputs: Dict[str, List[str]] = {}
 
     # 1. Zero-Shot & 3-Shot on unmodified base model

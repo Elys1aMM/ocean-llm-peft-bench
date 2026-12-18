@@ -1,14 +1,18 @@
-"""Run full Zero-Shot, 3-Shot, and LoRA r=4,8,16 ablation benchmark and generate figures."""
+"""Run non-LLM baselines and Zero-Shot / 3-Shot / LoRA rank ablation benchmark."""
 
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
+from typing import Dict
 
+import numpy as np
 import pandas as pd
 import yaml
 
-from ocean_peft.lora_runner import run_ablation_suite
+from ocean_peft.baselines import run_non_llm_baselines
+from ocean_peft.lora_runner import load_jsonl, run_ablation_suite
 from ocean_peft.plotting import (
     plot_ablation_overview,
     plot_error_breakdown,
@@ -16,28 +20,32 @@ from ocean_peft.plotting import (
 )
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Run Qwen2.5 LoRA rank ablation on MHW diagnostics.")
-    parser.add_argument(
-        "--config",
-        type=Path,
-        default=Path(__file__).resolve().parents[1] / "configs" / "qwen25_lora_ablation.yaml",
-    )
-    args = parser.parse_args()
+def _enrich_condition_metrics(metrics: Dict[str, object]) -> Dict[str, object]:
+    """Ensure derived classification mean and template slot metrics exist without altering values."""
+    out = dict(metrics)
+    if "classification_mean_acc" not in out:
+        out["classification_mean_acc"] = float(
+            np.mean(
+                [
+                    float(out["category_acc"]),
+                    float(out["tier_acc"]),
+                    float(out["persistence_acc"]),
+                    float(out["asymmetry_acc"]),
+                    float(out["risk_acc"]),
+                ]
+            )
+        )
+    if "summary_template_slot_acc" not in out and "summary_factuality" in out:
+        out["summary_template_slot_acc"] = float(out["summary_factuality"])
+    if "summary_factuality" not in out and "summary_template_slot_acc" in out:
+        out["summary_factuality"] = float(out["summary_template_slot_acc"])
+    return out
 
-    repo_root = Path(__file__).resolve().parents[1]
-    data_dir = repo_root / "data"
-    results_dir = repo_root / "results"
-    figures_dir = repo_root / "figures"
 
-    with open(args.config, "r", encoding="utf-8") as f:
-        cfg = yaml.safe_load(f)
-
-    payload = run_ablation_suite(cfg=cfg, data_dir=data_dir, results_dir=results_dir)
-
+def _build_summary_df(payload: Dict[str, object]) -> pd.DataFrame:
     rows = []
     for cond_name, info in payload["conditions"].items():
-        m = info["metrics"]
+        m = _enrich_condition_metrics(info["metrics"])
         rows.append(
             {
                 "condition": cond_name,
@@ -51,19 +59,77 @@ def main() -> None:
                 "tier_acc": m["tier_acc"],
                 "persistence_acc": m["persistence_acc"],
                 "asymmetry_acc": m["asymmetry_acc"],
+                "asymmetry_macro_f1": m.get("asymmetry_macro_f1"),
                 "risk_acc": m["risk_acc"],
+                "classification_mean_acc": m["classification_mean_acc"],
                 "all_class_exact": m["all_class_exact"],
+                "summary_template_slot_acc": m["summary_template_slot_acc"],
                 "summary_factuality": m["summary_factuality"],
             }
         )
-    summary_df = pd.DataFrame(rows)
-    summary_df.to_csv(results_dir / "ablation_summary.csv", index=False)
+    return pd.DataFrame(rows)
 
-    plot_ablation_overview(payload, figures_dir / "ablation_overview.png")
-    plot_training_curves(payload, figures_dir / "training_curves.png")
-    plot_error_breakdown(payload, figures_dir / "error_breakdown.png")
 
-    print("\n=== LoRA Ablation Summary ===")
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run Qwen2.5 LoRA rank ablation on MHW diagnostics.")
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=Path(__file__).resolve().parents[1] / "configs" / "qwen25_lora_ablation.yaml",
+    )
+    parser.add_argument(
+        "--baselines-only",
+        action="store_true",
+        help="Run non-LLM baselines on existing splits and merge with saved LLM results without retraining.",
+    )
+    args = parser.parse_args()
+
+    repo_root = Path(__file__).resolve().parents[1]
+    data_dir = repo_root / "data"
+    results_dir = repo_root / "results"
+    figures_dir = repo_root / "figures"
+
+    with open(args.config, "r", encoding="utf-8") as f:
+        cfg = yaml.safe_load(f)
+
+    if args.baselines_only:
+        metrics_path = results_dir / "ablation_metrics.json"
+        if not metrics_path.exists():
+            raise FileNotFoundError(f"Expected saved LLM metrics at {metrics_path}")
+        existing_payload = json.loads(metrics_path.read_text(encoding="utf-8"))
+        train_rows = load_jsonl(data_dir / "mhw_diagnostics_train.jsonl")
+        test_rows = load_jsonl(data_dir / "mhw_diagnostics_test.jsonl")
+        baseline_conds = run_non_llm_baselines(
+            train_rows, test_rows, seed=int(cfg["training"]["seed"])
+        )
+
+        merged_conditions: Dict[str, Dict[str, object]] = dict(baseline_conds)
+        for cname, info in existing_payload["conditions"].items():
+            if cname in baseline_conds:
+                continue
+            merged_conditions[cname] = {
+                **info,
+                "metrics": _enrich_condition_metrics(info["metrics"]),
+            }
+
+        payload = {
+            **existing_payload,
+            "conditions": merged_conditions,
+        }
+        metrics_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        summary_df = _build_summary_df(payload)
+        summary_df.to_csv(results_dir / "ablation_summary.csv", index=False)
+        plot_ablation_overview(payload, figures_dir / "ablation_overview.png")
+        plot_error_breakdown(payload, figures_dir / "error_breakdown.png")
+    else:
+        payload = run_ablation_suite(cfg=cfg, data_dir=data_dir, results_dir=results_dir)
+        summary_df = _build_summary_df(payload)
+        summary_df.to_csv(results_dir / "ablation_summary.csv", index=False)
+        plot_ablation_overview(payload, figures_dir / "ablation_overview.png")
+        plot_training_curves(payload, figures_dir / "training_curves.png")
+        plot_error_breakdown(payload, figures_dir / "error_breakdown.png")
+
+    print("\n=== Ablation Summary ===")
     print(summary_df.to_string(index=False, float_format=lambda x: f"{x:.4f}"))
 
 

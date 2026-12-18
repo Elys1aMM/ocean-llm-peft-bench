@@ -44,5 +44,8 @@ def test_evaluate_predictions_perfect_and_broken():
     res = evaluate_predictions([tel1, tel2], [t1, t2], raws)
     assert res["json_valid_rate"] == 0.5
     assert res["category_acc"] == 0.5
+    assert res["classification_mean_acc"] == 0.5
     assert res["all_class_exact"] == 0.5
-    assert res["summary_factuality"] == 0.5
+    assert res["summary_template_slot_acc"] == 0.5
+    assert res["summary_factuality"] == res["summary_template_slot_acc"]
+    assert 0.0 <= res["asymmetry_macro_f1"] <= 1.0
