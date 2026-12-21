@@ -4,6 +4,7 @@ dataset:
   train_size: 240
   val_size: 60
   test_size: 100
+  max_per_episode: 3
   seed: 42
 
 lora:

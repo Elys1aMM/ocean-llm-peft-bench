@@ -1,50 +1,103 @@
 {
   "source_nc": "oisst_scs_2002_2024.nc",
+  "splitting_protocol": "spatiotemporal_episode_grouped",
+  "max_per_episode": 3,
   "raw_event_counts": {
     "train": 2809,
-    "val": 856,
-    "test": 1750
+    "val": 846,
+    "test": 1749,
+    "boundary_excluded": 16
+  },
+  "raw_episode_counts": {
+    "train": 319,
+    "val": 53,
+    "test": 56,
+    "boundary_excluded": 4
   },
   "sampled_counts": {
     "train": 240,
     "val": 60,
     "test": 100
   },
+  "sampled_unique_episodes": {
+    "train": 164,
+    "val": 45,
+    "test": 56
+  },
+  "max_cells_per_sampled_episode": {
+    "train": 3,
+    "val": 3,
+    "test": 3
+  },
   "category_distribution": {
     "train": {
-      "Moderate": 121,
-      "Strong": 115,
+      "Strong": 108,
+      "Moderate": 128,
       "Severe": 4
     },
     "val": {
-      "Moderate": 23,
-      "Strong": 29,
-      "Severe": 8
+      "Moderate": 40,
+      "Strong": 14,
+      "Severe": 6
     },
     "test": {
-      "Strong": 48,
-      "Severe": 7,
-      "Moderate": 45
+      "Moderate": 77,
+      "Strong": 16,
+      "Severe": 7
+    }
+  },
+  "persistence_distribution": {
+    "train": {
+      "Short": 163,
+      "Extended": 57,
+      "Prolonged": 20
+    },
+    "val": {
+      "Extended": 14,
+      "Short": 38,
+      "Prolonged": 8
+    },
+    "test": {
+      "Extended": 24,
+      "Short": 59,
+      "Prolonged": 17
+    }
+  },
+  "asymmetry_distribution": {
+    "train": {
+      "Slow-Onset / Rapid-Decline": 102,
+      "Rapid-Onset / Slow-Decline": 118,
+      "Symmetric": 20
+    },
+    "val": {
+      "Slow-Onset / Rapid-Decline": 26,
+      "Rapid-Onset / Slow-Decline": 27,
+      "Symmetric": 7
+    },
+    "test": {
+      "Rapid-Onset / Slow-Decline": 46,
+      "Slow-Onset / Rapid-Decline": 43,
+      "Symmetric": 11
     }
   },
   "risk_distribution": {
     "train": {
-      "High": 99,
-      "Elevated": 22,
-      "Low": 98,
-      "Critical": 21
+      "High": 106,
+      "Low": 83,
+      "Elevated": 36,
+      "Critical": 15
     },
     "val": {
-      "Low": 17,
-      "Elevated": 5,
-      "High": 14,
-      "Critical": 24
+      "Elevated": 9,
+      "Low": 29,
+      "High": 15,
+      "Critical": 7
     },
     "test": {
-      "Critical": 28,
-      "Low": 28,
-      "High": 30,
-      "Elevated": 14
+      "Elevated": 15,
+      "Low": 54,
+      "High": 20,
+      "Critical": 11
     }
   }
 }

@@ -38,6 +38,31 @@ SYSTEM_PROMPT = (
     "season, subregion, intensity_max_c, category_ratio, and intensity_cumulative_c_days)."
 )
 
+SYSTEM_PROMPT_WITH_RATIO = (
+    "You are an oceanographer producing structured Marine Heatwave (MHW) diagnostics. "
+    "Return ONLY a valid JSON object with these 6 exact keys: "
+    "\"hobday_category\" (Moderate if ratio<2.0, Strong if 2.0<=ratio<3.0, Severe if 3.0<=ratio<4.0, Extreme if >=4.0), "
+    "\"severity_tier\" (Category I/II/III/IV matching hobday_category), "
+    "\"persistence_class\" (Short: 5-13d, Extended: 14-29d, Prolonged: >=30d), "
+    "\"asymmetry_profile\" (Rapid-Onset / Slow-Decline if onset_decline_ratio>1.150; "
+    "Slow-Onset / Rapid-Decline if onset_decline_ratio<0.870; else Symmetric), "
+    "\"operational_risk\" (Critical: Severe/Extreme or Strong+Prolonged; "
+    "High: Strong+Short/Extended or Moderate+Prolonged; Elevated: Moderate+Extended; Low: Moderate+Short), "
+    "\"diagnostic_summary\" (one scientific sentence citing duration, severity_tier, hobday_category, "
+    "season, subregion, intensity_max_c, category_ratio, and intensity_cumulative_c_days)."
+)
+
+
+def compute_onset_decline_ratio(telemetry: Dict[str, object]) -> float:
+    """Compute pre-computed onset_rate / decline_rate ratio with zero-division protection."""
+    return float(telemetry["onset_rate_c_per_day"]) / max(
+        float(telemetry["decline_rate_c_per_day"]), 1e-6
+    )
+
+
+def get_system_prompt(include_onset_decline_ratio: bool = False) -> str:
+    return SYSTEM_PROMPT_WITH_RATIO if include_onset_decline_ratio else SYSTEM_PROMPT
+
 
 def classify_subregion(lat_deg: float) -> str:
     if lat_deg >= 15.5:
@@ -114,8 +139,14 @@ def build_diagnostic_target(telemetry: Dict[str, object]) -> Dict[str, object]:
     }
 
 
-def format_user_prompt(telemetry: Dict[str, object]) -> str:
+def format_user_prompt(
+    telemetry: Dict[str, object],
+    include_onset_decline_ratio: bool = False,
+) -> str:
     """Format physical MHW telemetry into a compact structured prompt."""
+    ratio_suffix = ""
+    if include_onset_decline_ratio:
+        ratio_suffix = f", onset_decline_ratio={compute_onset_decline_ratio(telemetry):.3f}"
     return (
         f"Region: {telemetry['subregion']} ({telemetry['lat_deg']:.2f}N, {telemetry['lon_deg']:.2f}E) | "
         f"Season: {telemetry['season']}\n"
@@ -124,7 +155,7 @@ def format_user_prompt(telemetry: Dict[str, object]) -> str:
         f"cum={telemetry['intensity_cumulative_c_days']:.2f}C-days, ratio={telemetry['category_ratio']:.2f}x\n"
         f"Dynamics: onset={telemetry['onset_rate_c_per_day']:.3f}C/d, "
         f"decline={telemetry['decline_rate_c_per_day']:.3f}C/d, "
-        f"pre7d_ssta={telemetry['pre_onset_7d_ssta_c']:.2f}C\n"
+        f"pre7d_ssta={telemetry['pre_onset_7d_ssta_c']:.2f}C{ratio_suffix}\n"
         f"Return ONLY a valid JSON object."
     )
 
@@ -136,11 +167,28 @@ def format_target_json(target: Dict[str, object]) -> str:
 def build_few_shot_messages(
     examples: List[Dict[str, object]],
     telemetry: Dict[str, object],
+    include_onset_decline_ratio: bool = False,
 ) -> List[Dict[str, str]]:
     """Build chat messages for Zero-shot (examples=[]) or Few-shot evaluation."""
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    messages = [{"role": "system", "content": get_system_prompt(include_onset_decline_ratio)}]
     for ex in examples:
-        messages.append({"role": "user", "content": format_user_prompt(ex["telemetry"])})
+        messages.append(
+            {
+                "role": "user",
+                "content": format_user_prompt(
+                    ex["telemetry"],
+                    include_onset_decline_ratio=include_onset_decline_ratio,
+                ),
+            }
+        )
         messages.append({"role": "assistant", "content": format_target_json(ex["target"])})
-    messages.append({"role": "user", "content": format_user_prompt(telemetry)})
+    messages.append(
+        {
+            "role": "user",
+            "content": format_user_prompt(
+                telemetry,
+                include_onset_decline_ratio=include_onset_decline_ratio,
+            ),
+        }
+    )
     return messages

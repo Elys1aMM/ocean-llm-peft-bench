@@ -198,6 +198,166 @@ def stratified_sample(
     return selected[:n_target]
 
 
+def assign_regional_episodes(
+    records: List[Dict[str, object]],
+    max_gap_days: int = 2,
+    grid_step_deg: float = 1.0,
+) -> Dict[str, Dict[str, object]]:
+    """Cluster 8-neighbor overlapping cell events into regional MHW episodes via Union-Find.
+
+    Assigns `rec["telemetry"]["episode_id"]` in place (`EP_0001`, ...) sorted deterministically
+    by `(min_start_date, max_end_date, min_event_uid)` and returns per-episode metadata.
+    """
+    n = len(records)
+    if n == 0:
+        return {}
+
+    parent = list(range(n))
+
+    def _find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def _union(a: int, b: int) -> None:
+        ra, rb = _find(a), _find(b)
+        if ra != rb:
+            parent[ra] = rb
+
+    tol = 1.01 * float(grid_step_deg)
+    starts = [pd.Timestamp(str(r["telemetry"]["start_date"])).toordinal() for r in records]
+    ends = [pd.Timestamp(str(r["telemetry"]["end_date"])).toordinal() for r in records]
+    lats = [float(r["telemetry"]["lat_deg"]) for r in records]
+    lons = [float(r["telemetry"]["lon_deg"]) for r in records]
+
+    # Spatial bucket by rounded grid index to avoid O(N^2) comparisons across the whole basin.
+    by_cell: Dict[Tuple[int, int], List[int]] = {}
+    for i in range(n):
+        gr = int(round(lats[i] / grid_step_deg))
+        gc = int(round(lons[i] / grid_step_deg))
+        by_cell.setdefault((gr, gc), []).append(i)
+
+    for (gr, gc), idxs in by_cell.items():
+        for dr in (-1, 0, 1):
+            for dc in (-1, 0, 1):
+                nbrs = by_cell.get((gr + dr, gc + dc))
+                if not nbrs:
+                    continue
+                for i in idxs:
+                    si, ei = starts[i], ends[i]
+                    li, loi = lats[i], lons[i]
+                    for j in nbrs:
+                        if j <= i:
+                            continue
+                        if abs(li - lats[j]) <= tol and abs(loi - lons[j]) <= tol:
+                            if starts[j] <= ei + max_gap_days and si <= ends[j] + max_gap_days:
+                                _union(i, j)
+
+    comps: Dict[int, List[int]] = {}
+    for i in range(n):
+        comps.setdefault(_find(i), []).append(i)
+
+    ordered_comps = []
+    for idxs in comps.values():
+        min_start = min(str(records[i]["telemetry"]["start_date"]) for i in idxs)
+        max_end = max(str(records[i]["telemetry"]["end_date"]) for i in idxs)
+        min_uid = min(str(records[i]["telemetry"]["event_uid"]) for i in idxs)
+        ordered_comps.append((min_start, max_end, min_uid, idxs))
+    ordered_comps.sort()
+
+    episode_meta: Dict[str, Dict[str, object]] = {}
+    for ep_idx, (min_start, max_end, _, idxs) in enumerate(ordered_comps, start=1):
+        ep_id = f"EP_{ep_idx:04d}"
+        for i in idxs:
+            records[i]["telemetry"]["episode_id"] = ep_id
+        episode_meta[ep_id] = {
+            "start_date": min_start,
+            "end_date": max_end,
+            "n_cells": len(idxs),
+        }
+    return episode_meta
+
+
+def episode_stratified_sample(
+    records: List[Dict[str, object]],
+    n_target: int,
+    max_per_episode: int = 3,
+    seed: int = 42,
+) -> List[Dict[str, object]]:
+    """Round-robin episode-capped stratified sampler preserving rare classes & diversity."""
+    if n_target <= 0 or not records:
+        return []
+    rng = np.random.default_rng(seed)
+    ep_counts: Counter = Counter()
+    selected: List[Dict[str, object]] = []
+    used_uids: set[str] = set()
+
+    def _pick_from_pool(pool: List[Dict[str, object]], quota: int) -> int:
+        if quota <= 0 or not pool:
+            return 0
+        by_ep: Dict[str, List[Dict[str, object]]] = {}
+        for rec in pool:
+            uid = str(rec["telemetry"]["event_uid"])
+            if uid in used_uids:
+                continue
+            ep_id = str(rec["telemetry"]["episode_id"])
+            by_ep.setdefault(ep_id, []).append(rec)
+        for lst in by_ep.values():
+            rng.shuffle(lst)
+        ep_keys = list(by_ep.keys())
+        rng.shuffle(ep_keys)
+
+        picked = 0
+        while picked < quota:
+            ep_keys.sort(key=lambda k: ep_counts[k])
+            progressed = False
+            for k in ep_keys:
+                if picked >= quota:
+                    break
+                if ep_counts[k] >= max_per_episode:
+                    continue
+                if by_ep[k]:
+                    rec = by_ep[k].pop()
+                    selected.append(rec)
+                    used_uids.add(str(rec["telemetry"]["event_uid"]))
+                    ep_counts[k] += 1
+                    picked += 1
+                    progressed = True
+            if not progressed:
+                break
+        return picked
+
+    # 1. Rare categories (Extreme, Severe) first
+    rares = [r for r in records if r["target"]["hobday_category"] in ("Extreme", "Severe")]
+    _pick_from_pool(rares, min(len(rares), max(0, n_target - len(selected))))
+
+    # 2. Prolonged persistence floor (~12% of target)
+    prolonged_pool = [r for r in records if r["target"]["persistence_class"] == "Prolonged"]
+    _pick_from_pool(prolonged_pool, min(int(round(0.12 * n_target)), max(0, n_target - len(selected))))
+
+    # 3. Elevated operational risk (Moderate + Extended) floor (~15% of target)
+    elevated_pool = [r for r in records if r["target"]["operational_risk"] == "Elevated"]
+    _pick_from_pool(elevated_pool, min(int(round(0.15 * n_target)), max(0, n_target - len(selected))))
+
+    # 4. Balance Strong up to ~45% of n_target total
+    cur_strong = sum(1 for r in selected if r["target"]["hobday_category"] == "Strong")
+    str_target = max(0, int(round(0.45 * n_target)) - cur_strong)
+    str_pool = [r for r in records if r["target"]["hobday_category"] == "Strong"]
+    _pick_from_pool(str_pool, min(str_target, max(0, n_target - len(selected))))
+
+    # 5. Fill remaining with Moderate across under-sampled episodes
+    mod_pool = [r for r in records if r["target"]["hobday_category"] == "Moderate"]
+    _pick_from_pool(mod_pool, max(0, n_target - len(selected)))
+
+    # 6. Fallback from any remaining eligible events if still short
+    if len(selected) < n_target:
+        _pick_from_pool(records, n_target - len(selected))
+
+    rng.shuffle(selected)
+    return selected[:n_target]
+
+
 def _portable_source_path(nc_path: str | Path, base_dir: Path | None = None) -> str:
     """Return a repo-relative POSIX path when inside the repo, else the bare filename."""
     p = Path(nc_path)
@@ -223,8 +383,9 @@ def build_datasets_from_netcdf(
     val_size: int = 60,
     test_size: int = 100,
     seed: int = 42,
+    max_per_episode: int = 3,
 ) -> dict:
-    """Extract chronological train/val/test JSONL diagnostics from NOAA OISST v2.1 cube."""
+    """Extract episode-grouped chronological train/val/test JSONL diagnostics from NOAA OISST v2.1."""
     with xr.open_dataset(nc_path) as ds:
         dates = pd.DatetimeIndex(pd.to_datetime(ds["time"].values).normalize())
         lats = ds["latitude"].values.astype(np.float32)
@@ -234,10 +395,7 @@ def build_datasets_from_netcdf(
 
     t_clim, t_thresh = compute_hobday_grid(dates, sst, clim_start="2002-01-01", clim_end="2017-12-31")
 
-    train_all: List[Dict[str, object]] = []
-    val_all: List[Dict[str, object]] = []
-    test_all: List[Dict[str, object]] = []
-
+    all_recs: List[Dict[str, object]] = []
     for r in range(len(lats)):
         for c in range(len(lons)):
             if not ocean_mask[r, c]:
@@ -245,19 +403,54 @@ def build_datasets_from_netcdf(
             cell_recs = extract_cell_events(
                 dates, sst[:, r, c], t_clim[:, r, c], t_thresh[:, r, c], float(lats[r]), float(lons[c])
             )
-            for rec in cell_recs:
-                s_d = rec["telemetry"]["start_date"]
-                e_d = rec["telemetry"]["end_date"]
-                if e_d <= "2017-12-31":
-                    train_all.append(rec)
-                elif s_d >= "2018-01-01" and e_d <= "2020-12-31":
-                    val_all.append(rec)
-                elif s_d >= "2021-01-01":
-                    test_all.append(rec)
+            all_recs.extend(cell_recs)
 
-    train_sampled = stratified_sample(train_all, train_size, seed=seed)
-    val_sampled = stratified_sample(val_all, val_size, seed=seed + 1)
-    test_sampled = stratified_sample(test_all, test_size, seed=seed + 2)
+    episode_meta = assign_regional_episodes(all_recs, max_gap_days=2, grid_step_deg=1.0)
+
+    train_all: List[Dict[str, object]] = []
+    val_all: List[Dict[str, object]] = []
+    test_all: List[Dict[str, object]] = []
+    boundary_all: List[Dict[str, object]] = []
+    ep_counts_raw = {"train": 0, "val": 0, "test": 0, "boundary_excluded": 0}
+
+    recs_by_ep: Dict[str, List[Dict[str, object]]] = {}
+    for rec in all_recs:
+        ep_id = str(rec["telemetry"]["episode_id"])
+        recs_by_ep.setdefault(ep_id, []).append(rec)
+
+    for ep_id, meta in episode_meta.items():
+        ep_start = str(meta["start_date"])
+        ep_end = str(meta["end_date"])
+        ep_recs = recs_by_ep[ep_id]
+        if ep_end <= "2017-12-31":
+            train_all.extend(ep_recs)
+            ep_counts_raw["train"] += 1
+        elif ep_start >= "2018-01-01" and ep_end <= "2020-12-31":
+            val_all.extend(ep_recs)
+            ep_counts_raw["val"] += 1
+        elif ep_start >= "2021-01-01":
+            test_all.extend(ep_recs)
+            ep_counts_raw["test"] += 1
+        else:
+            boundary_all.extend(ep_recs)
+            ep_counts_raw["boundary_excluded"] += 1
+
+    train_sampled = episode_stratified_sample(
+        train_all, train_size, max_per_episode=max_per_episode, seed=seed
+    )
+    val_sampled = episode_stratified_sample(
+        val_all, val_size, max_per_episode=max_per_episode, seed=seed + 1
+    )
+    test_sampled = episode_stratified_sample(
+        test_all, test_size, max_per_episode=max_per_episode, seed=seed + 2
+    )
+
+    tr_eps = {str(r["telemetry"]["episode_id"]) for r in train_sampled}
+    va_eps = {str(r["telemetry"]["episode_id"]) for r in val_sampled}
+    te_eps = {str(r["telemetry"]["episode_id"]) for r in test_sampled}
+    assert tr_eps.isdisjoint(va_eps), "Episode leakage between train and val!"
+    assert tr_eps.isdisjoint(te_eps), "Episode leakage between train and test!"
+    assert va_eps.isdisjoint(te_eps), "Episode leakage between val and test!"
 
     out_path = Path(out_dir)
     out_path.mkdir(parents=True, exist_ok=True)
@@ -269,14 +462,51 @@ def build_datasets_from_netcdf(
     def _dist(rows: List[Dict[str, object]], field: str) -> dict:
         return dict(Counter(str(r["target"][field]) for r in rows))
 
+    def _max_per_ep(rows: List[Dict[str, object]]) -> int:
+        if not rows:
+            return 0
+        return int(max(Counter(str(r["telemetry"]["episode_id"]) for r in rows).values()))
+
     stats = {
         "source_nc": _portable_source_path(nc_path),
-        "raw_event_counts": {"train": len(train_all), "val": len(val_all), "test": len(test_all)},
-        "sampled_counts": {"train": len(train_sampled), "val": len(val_sampled), "test": len(test_sampled)},
+        "splitting_protocol": "spatiotemporal_episode_grouped",
+        "max_per_episode": int(max_per_episode),
+        "raw_event_counts": {
+            "train": len(train_all),
+            "val": len(val_all),
+            "test": len(test_all),
+            "boundary_excluded": len(boundary_all),
+        },
+        "raw_episode_counts": ep_counts_raw,
+        "sampled_counts": {
+            "train": len(train_sampled),
+            "val": len(val_sampled),
+            "test": len(test_sampled),
+        },
+        "sampled_unique_episodes": {
+            "train": len(tr_eps),
+            "val": len(va_eps),
+            "test": len(te_eps),
+        },
+        "max_cells_per_sampled_episode": {
+            "train": _max_per_ep(train_sampled),
+            "val": _max_per_ep(val_sampled),
+            "test": _max_per_ep(test_sampled),
+        },
         "category_distribution": {
             "train": _dist(train_sampled, "hobday_category"),
             "val": _dist(val_sampled, "hobday_category"),
             "test": _dist(test_sampled, "hobday_category"),
+        },
+        "persistence_distribution": {
+            "train": _dist(train_sampled, "persistence_class"),
+            "val": _dist(val_sampled, "persistence_class"),
+            "test": _dist(test_sampled, "persistence_class"),
+        },
+        "asymmetry_distribution": {
+            "train": _dist(train_sampled, "asymmetry_profile"),
+            "val": _dist(val_sampled, "asymmetry_profile"),
+            "test": _dist(test_sampled, "asymmetry_profile"),
         },
         "risk_distribution": {
             "train": _dist(train_sampled, "operational_risk"),

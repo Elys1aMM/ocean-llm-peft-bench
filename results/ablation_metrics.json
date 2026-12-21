@@ -2,14 +2,14 @@
   "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
   "device": "mps",
   "dtype": "torch.bfloat16",
-  "best_lora_condition": "LoRA (r=16)",
+  "best_lora_condition": "LoRA (r=8)",
   "conditions": {
     "Rule-Based (Python)": {
       "model_family": "non_llm",
       "trainable_params": 0,
       "trainable_pct": 0.0,
       "train_time_sec": 0.0,
-      "eval_time_sec": 0.00039070809725672007,
+      "eval_time_sec": 0.00043629099855024833,
       "train_loss_curve": [],
       "val_loss_curve": [],
       "best_epoch": 0,
@@ -35,13 +35,13 @@
         ],
         "confusion_matrix": [
           [
-            45,
+            77,
             0,
             0
           ],
           [
             0,
-            48,
+            16,
             0
           ],
           [
@@ -54,10 +54,10 @@
     },
     "DecisionTree (Tabular)": {
       "model_family": "non_llm",
-      "trainable_params": 67,
+      "trainable_params": 85,
       "trainable_pct": 0.0,
-      "train_time_sec": 0.006749417050741613,
-      "eval_time_sec": 0.0008965829620137811,
+      "train_time_sec": 0.007945291999931214,
+      "eval_time_sec": 0.0010062920009659138,
       "train_loss_curve": [],
       "val_loss_curve": [],
       "best_epoch": 0,
@@ -70,10 +70,10 @@
         "tier_acc": 1.0,
         "persistence_acc": 1.0,
         "asymmetry_acc": 0.8,
-        "asymmetry_macro_f1": 0.7036437246963563,
-        "risk_acc": 1.0,
-        "classification_mean_acc": 0.96,
-        "all_class_exact": 0.8,
+        "asymmetry_macro_f1": 0.6447330896269218,
+        "risk_acc": 0.95,
+        "classification_mean_acc": 0.95,
+        "all_class_exact": 0.76,
         "summary_template_slot_acc": 1.0,
         "summary_factuality": 1.0,
         "confusion_labels": [
@@ -83,13 +83,13 @@
         ],
         "confusion_matrix": [
           [
-            45,
+            77,
             0,
             0
           ],
           [
             0,
-            48,
+            16,
             0
           ],
           [
@@ -105,22 +105,25 @@
       "total_params": 494032768,
       "trainable_pct": 0.0,
       "train_time_sec": 0.0,
-      "eval_time_sec": 37.818570208968595,
+      "eval_time_sec": 38.25911845900009,
       "train_loss_curve": [],
       "val_loss_curve": [],
       "best_epoch": 0,
       "metrics": {
         "n_samples": 100,
-        "json_valid_rate": 0.99,
-        "category_acc": 0.44,
-        "category_macro_f1": 0.20370370370370372,
-        "category_weighted_f1": 0.275,
+        "json_valid_rate": 1.0,
+        "category_acc": 0.77,
+        "category_macro_f1": 0.2900188323917137,
+        "category_weighted_f1": 0.6699435028248587,
         "tier_acc": 0.0,
-        "persistence_acc": 0.41,
-        "asymmetry_acc": 0.59,
-        "risk_acc": 0.3,
+        "persistence_acc": 0.24,
+        "asymmetry_acc": 0.43,
+        "asymmetry_macro_f1": 0.20046620046620045,
+        "risk_acc": 0.2,
+        "classification_mean_acc": 0.32799999999999996,
         "all_class_exact": 0.0,
-        "summary_factuality": 0.05,
+        "summary_template_slot_acc": 0.08,
+        "summary_factuality": 0.08,
         "confusion_labels": [
           "Moderate",
           "Strong",
@@ -128,12 +131,12 @@
         ],
         "confusion_matrix": [
           [
-            44,
+            77,
             0,
             0
           ],
           [
-            48,
+            16,
             0,
             0
           ],
@@ -142,9 +145,7 @@
             0,
             0
           ]
-        ],
-        "classification_mean_acc": 0.348,
-        "summary_template_slot_acc": 0.05
+        ]
       }
     },
     "3-Shot": {
@@ -152,22 +153,25 @@
       "total_params": 494032768,
       "trainable_pct": 0.0,
       "train_time_sec": 0.0,
-      "eval_time_sec": 54.64225962490309,
+      "eval_time_sec": 60.80647950000093,
       "train_loss_curve": [],
       "val_loss_curve": [],
       "best_epoch": 0,
       "metrics": {
         "n_samples": 100,
         "json_valid_rate": 1.0,
-        "category_acc": 0.45,
-        "category_macro_f1": 0.20689655172413793,
-        "category_weighted_f1": 0.2793103448275862,
-        "tier_acc": 0.29,
-        "persistence_acc": 0.31,
-        "asymmetry_acc": 0.3,
-        "risk_acc": 0.34,
-        "all_class_exact": 0.08,
-        "summary_factuality": 0.45,
+        "category_acc": 0.77,
+        "category_macro_f1": 0.2900188323917137,
+        "category_weighted_f1": 0.6699435028248587,
+        "tier_acc": 0.42,
+        "persistence_acc": 0.6,
+        "asymmetry_acc": 0.25,
+        "asymmetry_macro_f1": 0.2564659070356303,
+        "risk_acc": 0.47,
+        "classification_mean_acc": 0.502,
+        "all_class_exact": 0.02,
+        "summary_template_slot_acc": 0.77,
+        "summary_factuality": 0.77,
         "confusion_labels": [
           "Moderate",
           "Strong",
@@ -175,12 +179,12 @@
         ],
         "confusion_matrix": [
           [
-            45,
+            77,
             0,
             0
           ],
           [
-            48,
+            16,
             0,
             0
           ],
@@ -189,9 +193,7 @@
             0,
             0
           ]
-        ],
-        "classification_mean_acc": 0.338,
-        "summary_template_slot_acc": 0.45
+        ]
       }
     },
     "LoRA (r=4)": {
@@ -199,30 +201,33 @@
       "trainable_params": 2199552,
       "total_params": 496232320,
       "trainable_pct": 0.4432504517239022,
-      "train_time_sec": 532.4817478749901,
-      "eval_time_sec": 40.1567063749535,
+      "train_time_sec": 591.4036825420008,
+      "eval_time_sec": 43.99063058300089,
       "train_loss_curve": [
-        0.2777970814766983,
-        0.01288375910371542,
-        0.009155684554328521
+        0.27888230998069047,
+        0.014935870608314871,
+        0.009643677249550819
       ],
       "val_loss_curve": [
-        0.025572272250428796,
-        0.014188009547069669,
-        0.010958489729091525
+        0.02573561284225434,
+        0.010934691003058106,
+        0.010359552397858351
       ],
       "best_epoch": 3,
       "metrics": {
         "n_samples": 100,
         "json_valid_rate": 1.0,
         "category_acc": 0.99,
-        "category_macro_f1": 0.9928182555311015,
-        "category_weighted_f1": 0.9899953666164717,
+        "category_macro_f1": 0.9877203406615171,
+        "category_weighted_f1": 0.9901188354129531,
         "tier_acc": 0.99,
-        "persistence_acc": 1.0,
-        "asymmetry_acc": 0.59,
-        "risk_acc": 0.94,
-        "all_class_exact": 0.56,
+        "persistence_acc": 0.96,
+        "asymmetry_acc": 0.43,
+        "asymmetry_macro_f1": 0.20046620046620045,
+        "risk_acc": 0.93,
+        "classification_mean_acc": 0.86,
+        "all_class_exact": 0.37,
+        "summary_template_slot_acc": 0.99,
         "summary_factuality": 0.99,
         "confusion_labels": [
           "Moderate",
@@ -231,13 +236,13 @@
         ],
         "confusion_matrix": [
           [
-            44,
+            76,
             1,
             0
           ],
           [
             0,
-            48,
+            16,
             0
           ],
           [
@@ -245,9 +250,7 @@
             0,
             7
           ]
-        ],
-        "classification_mean_acc": 0.9019999999999999,
-        "summary_template_slot_acc": 0.99
+        ]
       }
     },
     "LoRA (r=8)": {
@@ -255,17 +258,17 @@
       "trainable_params": 4399104,
       "total_params": 498431872,
       "trainable_pct": 0.8825888244963597,
-      "train_time_sec": 557.5695308749564,
-      "eval_time_sec": 39.64976520894561,
+      "train_time_sec": 610.6435270410002,
+      "eval_time_sec": 42.33712554200065,
       "train_loss_curve": [
-        0.22790378133455913,
-        0.012718655727803707,
-        0.009741992751757304
+        0.22829119559998315,
+        0.014084803344060978,
+        0.008993812759096423
       ],
       "val_loss_curve": [
-        0.028151120292022824,
-        0.015922536491416395,
-        0.012241844437085092
+        0.027425386593677104,
+        0.01057425927137956,
+        0.00954256346449256
       ],
       "best_epoch": 3,
       "metrics": {
@@ -275,10 +278,13 @@
         "category_macro_f1": 1.0,
         "category_weighted_f1": 1.0,
         "tier_acc": 1.0,
-        "persistence_acc": 0.83,
-        "asymmetry_acc": 0.59,
-        "risk_acc": 0.82,
-        "all_class_exact": 0.5,
+        "persistence_acc": 0.95,
+        "asymmetry_acc": 0.43,
+        "asymmetry_macro_f1": 0.20046620046620045,
+        "risk_acc": 0.94,
+        "classification_mean_acc": 0.8640000000000001,
+        "all_class_exact": 0.38,
+        "summary_template_slot_acc": 1.0,
         "summary_factuality": 1.0,
         "confusion_labels": [
           "Moderate",
@@ -287,13 +293,13 @@
         ],
         "confusion_matrix": [
           [
-            45,
+            77,
             0,
             0
           ],
           [
             0,
-            48,
+            16,
             0
           ],
           [
@@ -301,9 +307,7 @@
             0,
             7
           ]
-        ],
-        "classification_mean_acc": 0.8480000000000001,
-        "summary_template_slot_acc": 1.0
+        ]
       }
     },
     "LoRA (r=16)": {
@@ -311,17 +315,17 @@
       "trainable_params": 8798208,
       "total_params": 502830976,
       "trainable_pct": 1.7497346861940344,
-      "train_time_sec": 535.4443723339355,
-      "eval_time_sec": 53.9500117090065,
+      "train_time_sec": 552.1147786250003,
+      "eval_time_sec": 39.02027854100015,
       "train_loss_curve": [
-        0.2560455315435926,
-        0.013321706932038069,
-        0.009133427791918317
+        0.33612653793146213,
+        0.021194400110592444,
+        0.010896507231518627
       ],
       "val_loss_curve": [
-        0.034760380163788795,
-        0.014516353257931769,
-        0.010263285774271935
+        0.04420244484208524,
+        0.012487711035646498,
+        0.010687676025554538
       ],
       "best_epoch": 3,
       "metrics": {
@@ -331,10 +335,13 @@
         "category_macro_f1": 1.0,
         "category_weighted_f1": 1.0,
         "tier_acc": 1.0,
-        "persistence_acc": 0.99,
-        "asymmetry_acc": 0.59,
-        "risk_acc": 0.97,
-        "all_class_exact": 0.57,
+        "persistence_acc": 0.95,
+        "asymmetry_acc": 0.43,
+        "asymmetry_macro_f1": 0.20046620046620045,
+        "risk_acc": 0.96,
+        "classification_mean_acc": 0.868,
+        "all_class_exact": 0.38,
+        "summary_template_slot_acc": 1.0,
         "summary_factuality": 1.0,
         "confusion_labels": [
           "Moderate",
@@ -343,13 +350,13 @@
         ],
         "confusion_matrix": [
           [
-            45,
+            77,
             0,
             0
           ],
           [
             0,
-            48,
+            16,
             0
           ],
           [
@@ -357,9 +364,7 @@
             0,
             7
           ]
-        ],
-        "classification_mean_acc": 0.9099999999999999,
-        "summary_template_slot_acc": 1.0
+        ]
       }
     }
   }

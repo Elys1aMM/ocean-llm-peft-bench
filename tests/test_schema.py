@@ -4,10 +4,14 @@ from __future__ import annotations
 
 from ocean_peft.schema import (
     REQUIRED_KEYS,
+    SYSTEM_PROMPT,
+    SYSTEM_PROMPT_WITH_RATIO,
     build_diagnostic_target,
     build_few_shot_messages,
     classify_season,
     classify_subregion,
+    compute_onset_decline_ratio,
+    format_user_prompt,
 )
 
 
@@ -67,3 +71,24 @@ def test_few_shot_message_structure():
     tgt = build_diagnostic_target(tel)
     msgs = build_few_shot_messages([{"telemetry": tel, "target": tgt}], tel)
     assert [m["role"] for m in msgs] == ["system", "user", "assistant", "user"]
+    assert msgs[0]["content"] == SYSTEM_PROMPT
+
+
+def test_precomputed_ratio_prompt_formatting():
+    tel = _sample_telemetry(onset_rate_c_per_day=0.08, decline_rate_c_per_day=0.04)
+    tgt = build_diagnostic_target(tel)
+    assert compute_onset_decline_ratio(tel) == 2.0
+
+    raw_prompt = format_user_prompt(tel, include_onset_decline_ratio=False)
+    ratio_prompt = format_user_prompt(tel, include_onset_decline_ratio=True)
+    assert "onset_decline_ratio=" not in raw_prompt
+    assert "onset_decline_ratio=2.000" in ratio_prompt
+
+    msgs = build_few_shot_messages(
+        [{"telemetry": tel, "target": tgt}],
+        tel,
+        include_onset_decline_ratio=True,
+    )
+    assert msgs[0]["content"] == SYSTEM_PROMPT_WITH_RATIO
+    assert "onset_decline_ratio=2.000" in msgs[1]["content"]
+    assert "onset_decline_ratio=2.000" in msgs[3]["content"]

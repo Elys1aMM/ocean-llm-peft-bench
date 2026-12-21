@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from ocean_peft.baselines import DecisionTreeBaseline, RuleBasedBaseline, run_non_llm_baselines
-from ocean_peft.evaluator import extract_json_object
+from ocean_peft.evaluator import evaluate_predictions, extract_json_object
 from ocean_peft.schema import REQUIRED_KEYS, build_diagnostic_target
 
 
@@ -58,3 +58,16 @@ def test_decision_tree_baseline_fits_and_predicts_valid_json():
     assert dt_metrics["json_valid_rate"] == 1.0
     assert dt_metrics["category_acc"] >= 0.95
     assert dt_metrics["persistence_acc"] >= 0.95
+
+
+def test_decision_tree_with_precomputed_ratio_improves_asymmetry():
+    train_rows = _load_jsonl(REPO_ROOT / "data" / "mhw_diagnostics_train.jsonl")
+    test_rows = _load_jsonl(REPO_ROOT / "data" / "mhw_diagnostics_test.jsonl")
+    test_tels = [r["telemetry"] for r in test_rows]
+    test_tgts = [r["target"] for r in test_rows]
+
+    tree_ratio = DecisionTreeBaseline(seed=42, include_onset_decline_ratio=True).fit(train_rows)
+    raws = tree_ratio.predict_raw_json(test_rows)
+    metrics = evaluate_predictions(test_tels, test_tgts, raws)
+    assert metrics["json_valid_rate"] == 1.0
+    assert metrics["asymmetry_acc"] >= 0.95

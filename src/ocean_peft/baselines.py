@@ -9,7 +9,11 @@ import numpy as np
 from sklearn.tree import DecisionTreeClassifier
 
 from ocean_peft.evaluator import evaluate_predictions
-from ocean_peft.schema import build_diagnostic_target, format_target_json
+from ocean_peft.schema import (
+    build_diagnostic_target,
+    compute_onset_decline_ratio,
+    format_target_json,
+)
 
 FEATURE_COLS = (
     "duration_days",
@@ -31,12 +35,19 @@ CLASS_FIELDS = (
 )
 
 
-def _rows_to_matrix(rows: Sequence[Dict[str, object]]) -> np.ndarray:
-    """Convert telemetry dictionaries into a `(N, len(FEATURE_COLS))` float64 array."""
-    return np.array(
-        [[float(r["telemetry"][col]) for col in FEATURE_COLS] for r in rows],
-        dtype=np.float64,
-    )
+def _rows_to_matrix(
+    rows: Sequence[Dict[str, object]],
+    include_onset_decline_ratio: bool = False,
+) -> np.ndarray:
+    """Convert telemetry dictionaries into a float64 feature array."""
+    matrix = []
+    for r in rows:
+        tel = r["telemetry"]
+        feats = [float(tel[col]) for col in FEATURE_COLS]
+        if include_onset_decline_ratio:
+            feats.append(compute_onset_decline_ratio(tel))
+        matrix.append(feats)
+    return np.array(matrix, dtype=np.float64)
 
 
 class RuleBasedBaseline:
@@ -49,9 +60,15 @@ class RuleBasedBaseline:
 class DecisionTreeBaseline:
     """Per-field DecisionTreeClassifier trained on raw numeric telemetry."""
 
-    def __init__(self, seed: int = 42, max_depth: Optional[int] = None) -> None:
+    def __init__(
+        self,
+        seed: int = 42,
+        max_depth: Optional[int] = None,
+        include_onset_decline_ratio: bool = False,
+    ) -> None:
         self.seed = int(seed)
         self.max_depth = max_depth
+        self.include_onset_decline_ratio = bool(include_onset_decline_ratio)
         self.trees: Dict[str, DecisionTreeClassifier] = {}
 
     @property
@@ -59,7 +76,9 @@ class DecisionTreeBaseline:
         return int(sum(int(clf.tree_.node_count) for clf in self.trees.values()))
 
     def fit(self, train_rows: Sequence[Dict[str, object]]) -> "DecisionTreeBaseline":
-        x_train = _rows_to_matrix(train_rows)
+        x_train = _rows_to_matrix(
+            train_rows, include_onset_decline_ratio=self.include_onset_decline_ratio
+        )
         self.trees = {}
         for idx, field in enumerate(CLASS_FIELDS):
             y_train = [str(r["target"][field]) for r in train_rows]
@@ -71,7 +90,9 @@ class DecisionTreeBaseline:
     def predict_raw_json(self, rows: Sequence[Dict[str, object]]) -> List[str]:
         if not self.trees:
             raise RuntimeError("DecisionTreeBaseline must be fitted before calling predict_raw_json.")
-        x_test = _rows_to_matrix(rows)
+        x_test = _rows_to_matrix(
+            rows, include_onset_decline_ratio=self.include_onset_decline_ratio
+        )
         preds_by_field = {field: self.trees[field].predict(x_test) for field in CLASS_FIELDS}
 
         raw_outputs: List[str] = []

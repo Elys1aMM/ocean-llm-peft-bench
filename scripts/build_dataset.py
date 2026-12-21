@@ -45,6 +45,7 @@ def main() -> None:
         val_size=int(ds_cfg["val_size"]),
         test_size=int(ds_cfg["test_size"]),
         seed=int(ds_cfg["seed"]),
+        max_per_episode=int(ds_cfg.get("max_per_episode", 3)),
     )
     print(json.dumps(stats, indent=2))
 

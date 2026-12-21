@@ -225,3 +225,85 @@ def plot_error_breakdown(payload: Dict[str, object], out_path: str | Path) -> Pa
     fig.savefig(out, dpi=300, bbox_inches="tight")
     plt.close(fig)
     return out
+
+
+def plot_asymmetry_control(payload: Dict[str, object], out_path: str | Path) -> Path:
+    """Compare Raw Rates vs. Pre-Computed Ratio prompts on Asymmetry & All-Class Exact."""
+    _configure_style()
+    comparisons = payload["comparisons"]
+    labels = list(comparisons.keys())
+    maj_pct = 100.0 * float(payload["test_majority_class_baseline"])
+
+    x = np.arange(len(labels))
+    width = 0.36
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.0, 5.0), sharey=True)
+    raw_color = "#64748B"
+    ratio_color = "#1B365D"
+
+    panels = [
+        (ax1, "asymmetry_acc", "Asymmetry Profile Accuracy (%)"),
+        (ax2, "all_class_exact", "All-Class Exact Match (%)"),
+    ]
+    for ax, metric_key, title in panels:
+        raw_vals = [100.0 * float(comparisons[lbl]["raw_rates"][metric_key]) for lbl in labels]
+        rat_vals = [
+            100.0 * float(comparisons[lbl]["precomputed_ratio"][metric_key]) for lbl in labels
+        ]
+        b1 = ax.bar(
+            x - width / 2, raw_vals, width=width * 0.92, color=raw_color, label="Raw Rates Prompt", zorder=3
+        )
+        b2 = ax.bar(
+            x + width / 2,
+            rat_vals,
+            width=width * 0.92,
+            color=ratio_color,
+            label="Pre-Computed Ratio Prompt",
+            zorder=3,
+        )
+        for bars in (b1, b2):
+            for bar in bars:
+                val = bar.get_height()
+                ax.text(
+                    bar.get_x() + bar.get_width() / 2.0,
+                    val + 1.5,
+                    f"{val:.0f}%",
+                    ha="center",
+                    va="bottom",
+                    fontsize=8.3,
+                    color="#1E293B",
+                    zorder=5,
+                    bbox=dict(facecolor="white", edgecolor="none", pad=0.8, alpha=0.85),
+                )
+        if metric_key == "asymmetry_acc":
+            ax.axhline(
+                maj_pct,
+                color="#C84B31",
+                linestyle="--",
+                linewidth=1.5,
+                zorder=4,
+                label=f"Test Majority Class ({maj_pct:.0f}%)",
+            )
+        ax.set_xticks(x)
+        ax.set_xticklabels(labels, fontsize=9.2)
+        ax.set_ylim(0, 118)
+        ax.set_title(title)
+
+    ax1.set_ylabel("Score (%)")
+    handles, leg_labels = ax1.get_legend_handles_labels()
+    fig.legend(
+        handles, leg_labels, loc="upper center", bbox_to_anchor=(0.5, -0.02), ncol=3, fontsize=9.2
+    )
+    fig.suptitle(
+        "Controlled Asymmetry Ablation: Raw Rates vs. Pre-Computed onset/decline Ratio",
+        fontsize=12.2,
+        fontweight="bold",
+        y=1.02,
+    )
+    fig.tight_layout()
+
+    out = Path(out_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    return out
