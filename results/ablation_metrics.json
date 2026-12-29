@@ -2,19 +2,26 @@
   "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
   "device": "mps",
   "dtype": "torch.bfloat16",
+  "seeds": [
+    42,
+    123,
+    456
+  ],
   "best_lora_condition": "LoRA (r=8)",
   "conditions": {
     "Rule-Based (Python)": {
-      "model_family": "non_llm",
       "trainable_params": 0,
       "trainable_pct": 0.0,
       "train_time_sec": 0.0,
-      "eval_time_sec": 0.00043629099855024833,
+      "eval_time_sec": 0.00038400001358240843,
       "train_loss_curve": [],
       "val_loss_curve": [],
       "best_epoch": 0,
+      "n_seeds": 1,
+      "seeds": [
+        42
+      ],
       "metrics": {
-        "n_samples": 100,
         "json_valid_rate": 1.0,
         "category_acc": 1.0,
         "category_macro_f1": 1.0,
@@ -28,6 +35,7 @@
         "all_class_exact": 1.0,
         "summary_template_slot_acc": 1.0,
         "summary_factuality": 1.0,
+        "n_samples": 100,
         "confusion_labels": [
           "Moderate",
           "Strong",
@@ -50,32 +58,104 @@
             7
           ]
         ]
-      }
+      },
+      "metrics_std": {
+        "json_valid_rate": 0.0,
+        "category_acc": 0.0,
+        "category_macro_f1": 0.0,
+        "category_weighted_f1": 0.0,
+        "tier_acc": 0.0,
+        "persistence_acc": 0.0,
+        "asymmetry_acc": 0.0,
+        "asymmetry_macro_f1": 0.0,
+        "risk_acc": 0.0,
+        "classification_mean_acc": 0.0,
+        "all_class_exact": 0.0,
+        "summary_template_slot_acc": 0.0,
+        "summary_factuality": 0.0
+      },
+      "per_seed": {
+        "42": {
+          "seed": 42,
+          "model_family": "non_llm",
+          "trainable_params": 0,
+          "trainable_pct": 0.0,
+          "train_time_sec": 0.0,
+          "eval_time_sec": 0.00038400001358240843,
+          "train_loss_curve": [],
+          "val_loss_curve": [],
+          "best_epoch": 0,
+          "metrics": {
+            "n_samples": 100,
+            "json_valid_rate": 1.0,
+            "category_acc": 1.0,
+            "category_macro_f1": 1.0,
+            "category_weighted_f1": 1.0,
+            "tier_acc": 1.0,
+            "persistence_acc": 1.0,
+            "asymmetry_acc": 1.0,
+            "asymmetry_macro_f1": 1.0,
+            "risk_acc": 1.0,
+            "classification_mean_acc": 1.0,
+            "all_class_exact": 1.0,
+            "summary_template_slot_acc": 1.0,
+            "summary_factuality": 1.0,
+            "confusion_labels": [
+              "Moderate",
+              "Strong",
+              "Severe"
+            ],
+            "confusion_matrix": [
+              [
+                77,
+                0,
+                0
+              ],
+              [
+                0,
+                16,
+                0
+              ],
+              [
+                0,
+                0,
+                7
+              ]
+            ]
+          }
+        }
+      },
+      "model_family": "non_llm"
     },
     "DecisionTree (Tabular)": {
-      "model_family": "non_llm",
       "trainable_params": 85,
       "trainable_pct": 0.0,
-      "train_time_sec": 0.007945291999931214,
-      "eval_time_sec": 0.0010062920009659138,
+      "train_time_sec": 0.004295888977746169,
+      "eval_time_sec": 0.0009077086967105666,
       "train_loss_curve": [],
       "val_loss_curve": [],
       "best_epoch": 0,
+      "n_seeds": 3,
+      "seeds": [
+        42,
+        123,
+        456
+      ],
       "metrics": {
-        "n_samples": 100,
         "json_valid_rate": 1.0,
         "category_acc": 1.0,
         "category_macro_f1": 1.0,
         "category_weighted_f1": 1.0,
         "tier_acc": 1.0,
         "persistence_acc": 1.0,
-        "asymmetry_acc": 0.8,
-        "asymmetry_macro_f1": 0.6447330896269218,
-        "risk_acc": 0.95,
-        "classification_mean_acc": 0.95,
-        "all_class_exact": 0.76,
+        "asymmetry_acc": 0.7933333333333333,
+        "asymmetry_macro_f1": 0.6399620591385924,
+        "risk_acc": 0.9766666666666666,
+        "classification_mean_acc": 0.9540000000000001,
+        "all_class_exact": 0.7733333333333334,
         "summary_template_slot_acc": 1.0,
         "summary_factuality": 1.0,
+        "n_samples": 100,
         "confusion_labels": [
           "Moderate",
           "Strong",
@@ -98,7 +178,172 @@
             7
           ]
         ]
-      }
+      },
+      "metrics_std": {
+        "json_valid_rate": 0.0,
+        "category_acc": 0.0,
+        "category_macro_f1": 0.0,
+        "category_weighted_f1": 0.0,
+        "tier_acc": 0.0,
+        "persistence_acc": 0.0,
+        "asymmetry_acc": 0.005773502691896262,
+        "asymmetry_macro_f1": 0.004199795151527426,
+        "risk_acc": 0.02309401076758505,
+        "classification_mean_acc": 0.003464101615137822,
+        "all_class_exact": 0.011547005383792525,
+        "summary_template_slot_acc": 0.0,
+        "summary_factuality": 0.0
+      },
+      "per_seed": {
+        "42": {
+          "seed": 42,
+          "model_family": "non_llm",
+          "trainable_params": 85,
+          "trainable_pct": 0.0,
+          "train_time_sec": 0.006112791947089136,
+          "eval_time_sec": 0.0008972920477390289,
+          "train_loss_curve": [],
+          "val_loss_curve": [],
+          "best_epoch": 0,
+          "metrics": {
+            "n_samples": 100,
+            "json_valid_rate": 1.0,
+            "category_acc": 1.0,
+            "category_macro_f1": 1.0,
+            "category_weighted_f1": 1.0,
+            "tier_acc": 1.0,
+            "persistence_acc": 1.0,
+            "asymmetry_acc": 0.8,
+            "asymmetry_macro_f1": 0.6447330896269218,
+            "risk_acc": 0.95,
+            "classification_mean_acc": 0.95,
+            "all_class_exact": 0.76,
+            "summary_template_slot_acc": 1.0,
+            "summary_factuality": 1.0,
+            "confusion_labels": [
+              "Moderate",
+              "Strong",
+              "Severe"
+            ],
+            "confusion_matrix": [
+              [
+                77,
+                0,
+                0
+              ],
+              [
+                0,
+                16,
+                0
+              ],
+              [
+                0,
+                0,
+                7
+              ]
+            ]
+          }
+        },
+        "123": {
+          "seed": 123,
+          "model_family": "non_llm",
+          "trainable_params": 85,
+          "trainable_pct": 0.0,
+          "train_time_sec": 0.003614624962210655,
+          "eval_time_sec": 0.0009087920188903809,
+          "train_loss_curve": [],
+          "val_loss_curve": [],
+          "best_epoch": 0,
+          "metrics": {
+            "n_samples": 100,
+            "json_valid_rate": 1.0,
+            "category_acc": 1.0,
+            "category_macro_f1": 1.0,
+            "category_weighted_f1": 1.0,
+            "tier_acc": 1.0,
+            "persistence_acc": 1.0,
+            "asymmetry_acc": 0.79,
+            "asymmetry_macro_f1": 0.6383290267011198,
+            "risk_acc": 0.99,
+            "classification_mean_acc": 0.9560000000000001,
+            "all_class_exact": 0.78,
+            "summary_template_slot_acc": 1.0,
+            "summary_factuality": 1.0,
+            "confusion_labels": [
+              "Moderate",
+              "Strong",
+              "Severe"
+            ],
+            "confusion_matrix": [
+              [
+                77,
+                0,
+                0
+              ],
+              [
+                0,
+                16,
+                0
+              ],
+              [
+                0,
+                0,
+                7
+              ]
+            ]
+          }
+        },
+        "456": {
+          "seed": 456,
+          "model_family": "non_llm",
+          "trainable_params": 85,
+          "trainable_pct": 0.0,
+          "train_time_sec": 0.0031602500239387155,
+          "eval_time_sec": 0.0009170420235022902,
+          "train_loss_curve": [],
+          "val_loss_curve": [],
+          "best_epoch": 0,
+          "metrics": {
+            "n_samples": 100,
+            "json_valid_rate": 1.0,
+            "category_acc": 1.0,
+            "category_macro_f1": 1.0,
+            "category_weighted_f1": 1.0,
+            "tier_acc": 1.0,
+            "persistence_acc": 1.0,
+            "asymmetry_acc": 0.79,
+            "asymmetry_macro_f1": 0.6368240610877357,
+            "risk_acc": 0.99,
+            "classification_mean_acc": 0.9560000000000001,
+            "all_class_exact": 0.78,
+            "summary_template_slot_acc": 1.0,
+            "summary_factuality": 1.0,
+            "confusion_labels": [
+              "Moderate",
+              "Strong",
+              "Severe"
+            ],
+            "confusion_matrix": [
+              [
+                77,
+                0,
+                0
+              ],
+              [
+                0,
+                16,
+                0
+              ],
+              [
+                0,
+                0,
+                7
+              ]
+            ]
+          }
+        }
+      },
+      "model_family": "non_llm"
     },
     "Zero-Shot": {
       "trainable_params": 0,
@@ -146,6 +391,25 @@
             0
           ]
         ]
+      },
+      "n_seeds": 1,
+      "seeds": [
+        42
+      ],
+      "metrics_std": {
+        "json_valid_rate": 0.0,
+        "category_acc": 0.0,
+        "category_macro_f1": 0.0,
+        "category_weighted_f1": 0.0,
+        "tier_acc": 0.0,
+        "persistence_acc": 0.0,
+        "asymmetry_acc": 0.0,
+        "asymmetry_macro_f1": 0.0,
+        "risk_acc": 0.0,
+        "classification_mean_acc": 0.0,
+        "all_class_exact": 0.0,
+        "summary_template_slot_acc": 0.0,
+        "summary_factuality": 0.0
       }
     },
     "3-Shot": {
@@ -194,41 +458,64 @@
             0
           ]
         ]
+      },
+      "n_seeds": 1,
+      "seeds": [
+        42
+      ],
+      "metrics_std": {
+        "json_valid_rate": 0.0,
+        "category_acc": 0.0,
+        "category_macro_f1": 0.0,
+        "category_weighted_f1": 0.0,
+        "tier_acc": 0.0,
+        "persistence_acc": 0.0,
+        "asymmetry_acc": 0.0,
+        "asymmetry_macro_f1": 0.0,
+        "risk_acc": 0.0,
+        "classification_mean_acc": 0.0,
+        "all_class_exact": 0.0,
+        "summary_template_slot_acc": 0.0,
+        "summary_factuality": 0.0
       }
     },
     "LoRA (r=4)": {
-      "rank": 4,
       "trainable_params": 2199552,
-      "total_params": 496232320,
       "trainable_pct": 0.4432504517239022,
-      "train_time_sec": 591.4036825420008,
-      "eval_time_sec": 43.99063058300089,
+      "train_time_sec": 566.5246426526659,
+      "eval_time_sec": 42.27705180566651,
       "train_loss_curve": [
-        0.27888230998069047,
-        0.014935870608314871,
-        0.009643677249550819
+        0.2780184220522642,
+        0.013629379920247528,
+        0.009404102169598144
       ],
       "val_loss_curve": [
-        0.02573561284225434,
-        0.010934691003058106,
-        0.010359552397858351
+        0.023440732543046277,
+        0.010584631992969662,
+        0.009844887846459946
       ],
       "best_epoch": 3,
+      "n_seeds": 3,
+      "seeds": [
+        42,
+        123,
+        456
+      ],
       "metrics": {
-        "n_samples": 100,
         "json_valid_rate": 1.0,
-        "category_acc": 0.99,
-        "category_macro_f1": 0.9877203406615171,
-        "category_weighted_f1": 0.9901188354129531,
-        "tier_acc": 0.99,
-        "persistence_acc": 0.96,
+        "category_acc": 0.9933333333333333,
+        "category_macro_f1": 0.9918135604410114,
+        "category_weighted_f1": 0.9934125569419687,
+        "tier_acc": 0.9933333333333333,
+        "persistence_acc": 0.9700000000000001,
         "asymmetry_acc": 0.43,
         "asymmetry_macro_f1": 0.20046620046620045,
-        "risk_acc": 0.93,
-        "classification_mean_acc": 0.86,
-        "all_class_exact": 0.37,
-        "summary_template_slot_acc": 0.99,
-        "summary_factuality": 0.99,
+        "risk_acc": 0.9433333333333334,
+        "classification_mean_acc": 0.8660000000000001,
+        "all_class_exact": 0.3833333333333333,
+        "summary_template_slot_acc": 0.9933333333333333,
+        "summary_factuality": 0.9933333333333333,
+        "n_samples": 100,
         "confusion_labels": [
           "Moderate",
           "Strong",
@@ -251,98 +538,242 @@
             7
           ]
         ]
-      }
+      },
+      "metrics_std": {
+        "json_valid_rate": 0.0,
+        "category_acc": 0.005773502691896262,
+        "category_macro_f1": 0.007089664624629976,
+        "category_weighted_f1": 0.00570489303423853,
+        "tier_acc": 0.005773502691896262,
+        "persistence_acc": 0.010000000000000009,
+        "asymmetry_acc": 0.0,
+        "asymmetry_macro_f1": 0.0,
+        "risk_acc": 0.015275252316519432,
+        "classification_mean_acc": 0.0072111025509279695,
+        "all_class_exact": 0.01527525231651948,
+        "summary_template_slot_acc": 0.005773502691896262,
+        "summary_factuality": 0.005773502691896262
+      },
+      "per_seed": {
+        "42": {
+          "seed": 42,
+          "rank": 4,
+          "use_dora": false,
+          "trainable_params": 2199552,
+          "total_params": 496232320,
+          "trainable_pct": 0.4432504517239022,
+          "train_time_sec": 591.4036825420008,
+          "eval_time_sec": 43.99063058300089,
+          "train_loss_curve": [
+            0.27888230998069047,
+            0.014935870608314871,
+            0.009643677249550819
+          ],
+          "val_loss_curve": [
+            0.02573561284225434,
+            0.010934691003058106,
+            0.010359552397858351
+          ],
+          "best_epoch": 3,
+          "metrics": {
+            "n_samples": 100,
+            "json_valid_rate": 1.0,
+            "category_acc": 0.99,
+            "category_macro_f1": 0.9877203406615171,
+            "category_weighted_f1": 0.9901188354129531,
+            "tier_acc": 0.99,
+            "persistence_acc": 0.96,
+            "asymmetry_acc": 0.43,
+            "asymmetry_macro_f1": 0.20046620046620045,
+            "risk_acc": 0.93,
+            "classification_mean_acc": 0.86,
+            "all_class_exact": 0.37,
+            "summary_template_slot_acc": 0.99,
+            "summary_factuality": 0.99,
+            "confusion_labels": [
+              "Moderate",
+              "Strong",
+              "Severe"
+            ],
+            "confusion_matrix": [
+              [
+                76,
+                1,
+                0
+              ],
+              [
+                0,
+                16,
+                0
+              ],
+              [
+                0,
+                0,
+                7
+              ]
+            ]
+          }
+        },
+        "123": {
+          "seed": 123,
+          "rank": 4,
+          "use_dora": false,
+          "trainable_params": 2199552,
+          "total_params": 496232320,
+          "trainable_pct": 0.4432504517239022,
+          "train_time_sec": 565.6719015829731,
+          "eval_time_sec": 41.16801066696644,
+          "train_loss_curve": [
+            0.27693942145754896,
+            0.013596694745744268,
+            0.009437607259800036
+          ],
+          "val_loss_curve": [
+            0.025682063307613134,
+            0.010606353171169758,
+            0.009798271872568876
+          ],
+          "best_epoch": 3,
+          "metrics": {
+            "n_samples": 100,
+            "json_valid_rate": 1.0,
+            "category_acc": 0.99,
+            "category_macro_f1": 0.9877203406615171,
+            "category_weighted_f1": 0.9901188354129531,
+            "tier_acc": 0.99,
+            "persistence_acc": 0.97,
+            "asymmetry_acc": 0.43,
+            "asymmetry_macro_f1": 0.20046620046620045,
+            "risk_acc": 0.94,
+            "classification_mean_acc": 0.8640000000000001,
+            "all_class_exact": 0.38,
+            "summary_template_slot_acc": 0.99,
+            "summary_factuality": 0.99,
+            "confusion_labels": [
+              "Moderate",
+              "Strong",
+              "Severe"
+            ],
+            "confusion_matrix": [
+              [
+                76,
+                1,
+                0
+              ],
+              [
+                0,
+                16,
+                0
+              ],
+              [
+                0,
+                0,
+                7
+              ]
+            ]
+          }
+        },
+        "456": {
+          "seed": 456,
+          "rank": 4,
+          "use_dora": false,
+          "trainable_params": 2199552,
+          "total_params": 496232320,
+          "trainable_pct": 0.4432504517239022,
+          "train_time_sec": 542.4983438330237,
+          "eval_time_sec": 41.672514167032205,
+          "train_loss_curve": [
+            0.2782335347185532,
+            0.012355574406683445,
+            0.009131021999443571
+          ],
+          "val_loss_curve": [
+            0.018904521479271352,
+            0.010212851804681122,
+            0.009376839268952608
+          ],
+          "best_epoch": 3,
+          "metrics": {
+            "n_samples": 100,
+            "json_valid_rate": 1.0,
+            "category_acc": 1.0,
+            "category_macro_f1": 1.0,
+            "category_weighted_f1": 1.0,
+            "tier_acc": 1.0,
+            "persistence_acc": 0.98,
+            "asymmetry_acc": 0.43,
+            "asymmetry_macro_f1": 0.20046620046620045,
+            "risk_acc": 0.96,
+            "classification_mean_acc": 0.874,
+            "all_class_exact": 0.4,
+            "summary_template_slot_acc": 1.0,
+            "summary_factuality": 1.0,
+            "confusion_labels": [
+              "Moderate",
+              "Strong",
+              "Severe"
+            ],
+            "confusion_matrix": [
+              [
+                77,
+                0,
+                0
+              ],
+              [
+                0,
+                16,
+                0
+              ],
+              [
+                0,
+                0,
+                7
+              ]
+            ]
+          }
+        }
+      },
+      "rank": 4,
+      "total_params": 496232320,
+      "use_dora": false
     },
     "LoRA (r=8)": {
-      "rank": 8,
       "trainable_params": 4399104,
-      "total_params": 498431872,
       "trainable_pct": 0.8825888244963597,
-      "train_time_sec": 610.6435270410002,
-      "eval_time_sec": 42.33712554200065,
+      "train_time_sec": 582.5888885692839,
+      "eval_time_sec": 40.61907306969624,
       "train_loss_curve": [
-        0.22829119559998315,
-        0.014084803344060978,
-        0.008993812759096423
+        0.24412243012338877,
+        0.012943572338877454,
+        0.009007838264935548
       ],
       "val_loss_curve": [
-        0.027425386593677104,
-        0.01057425927137956,
-        0.00954256346449256
+        0.023189616622403264,
+        0.010408395222232988,
+        0.009204237062173585
       ],
       "best_epoch": 3,
+      "n_seeds": 3,
+      "seeds": [
+        42,
+        123,
+        456
+      ],
       "metrics": {
-        "n_samples": 100,
         "json_valid_rate": 1.0,
         "category_acc": 1.0,
         "category_macro_f1": 1.0,
         "category_weighted_f1": 1.0,
         "tier_acc": 1.0,
-        "persistence_acc": 0.95,
-        "asymmetry_acc": 0.43,
-        "asymmetry_macro_f1": 0.20046620046620045,
-        "risk_acc": 0.94,
-        "classification_mean_acc": 0.8640000000000001,
-        "all_class_exact": 0.38,
-        "summary_template_slot_acc": 1.0,
-        "summary_factuality": 1.0,
-        "confusion_labels": [
-          "Moderate",
-          "Strong",
-          "Severe"
-        ],
-        "confusion_matrix": [
-          [
-            77,
-            0,
-            0
-          ],
-          [
-            0,
-            16,
-            0
-          ],
-          [
-            0,
-            0,
-            7
-          ]
-        ]
-      }
-    },
-    "LoRA (r=16)": {
-      "rank": 16,
-      "trainable_params": 8798208,
-      "total_params": 502830976,
-      "trainable_pct": 1.7497346861940344,
-      "train_time_sec": 552.1147786250003,
-      "eval_time_sec": 39.02027854100015,
-      "train_loss_curve": [
-        0.33612653793146213,
-        0.021194400110592444,
-        0.010896507231518627
-      ],
-      "val_loss_curve": [
-        0.04420244484208524,
-        0.012487711035646498,
-        0.010687676025554538
-      ],
-      "best_epoch": 3,
-      "metrics": {
-        "n_samples": 100,
-        "json_valid_rate": 1.0,
-        "category_acc": 1.0,
-        "category_macro_f1": 1.0,
-        "category_weighted_f1": 1.0,
-        "tier_acc": 1.0,
-        "persistence_acc": 0.95,
+        "persistence_acc": 0.9566666666666667,
         "asymmetry_acc": 0.43,
         "asymmetry_macro_f1": 0.20046620046620045,
         "risk_acc": 0.96,
-        "classification_mean_acc": 0.868,
-        "all_class_exact": 0.38,
+        "classification_mean_acc": 0.8693333333333335,
+        "all_class_exact": 0.39666666666666667,
         "summary_template_slot_acc": 1.0,
         "summary_factuality": 1.0,
+        "n_samples": 100,
         "confusion_labels": [
           "Moderate",
           "Strong",
@@ -365,7 +796,462 @@
             7
           ]
         ]
-      }
+      },
+      "metrics_std": {
+        "json_valid_rate": 0.0,
+        "category_acc": 0.0,
+        "category_macro_f1": 0.0,
+        "category_weighted_f1": 0.0,
+        "tier_acc": 0.0,
+        "persistence_acc": 0.020816659994661344,
+        "asymmetry_acc": 0.0,
+        "asymmetry_macro_f1": 0.0,
+        "risk_acc": 0.02645751311064593,
+        "classification_mean_acc": 0.009237604307034021,
+        "all_class_exact": 0.020816659994661313,
+        "summary_template_slot_acc": 0.0,
+        "summary_factuality": 0.0
+      },
+      "per_seed": {
+        "42": {
+          "seed": 42,
+          "rank": 8,
+          "use_dora": false,
+          "trainable_params": 4399104,
+          "total_params": 498431872,
+          "trainable_pct": 0.8825888244963597,
+          "train_time_sec": 610.6435270410002,
+          "eval_time_sec": 42.33712554200065,
+          "train_loss_curve": [
+            0.22829119559998315,
+            0.014084803344060978,
+            0.008993812759096423
+          ],
+          "val_loss_curve": [
+            0.027425386593677104,
+            0.01057425927137956,
+            0.00954256346449256
+          ],
+          "best_epoch": 3,
+          "metrics": {
+            "n_samples": 100,
+            "json_valid_rate": 1.0,
+            "category_acc": 1.0,
+            "category_macro_f1": 1.0,
+            "category_weighted_f1": 1.0,
+            "tier_acc": 1.0,
+            "persistence_acc": 0.95,
+            "asymmetry_acc": 0.43,
+            "asymmetry_macro_f1": 0.20046620046620045,
+            "risk_acc": 0.94,
+            "classification_mean_acc": 0.8640000000000001,
+            "all_class_exact": 0.38,
+            "summary_template_slot_acc": 1.0,
+            "summary_factuality": 1.0,
+            "confusion_labels": [
+              "Moderate",
+              "Strong",
+              "Severe"
+            ],
+            "confusion_matrix": [
+              [
+                77,
+                0,
+                0
+              ],
+              [
+                0,
+                16,
+                0
+              ],
+              [
+                0,
+                0,
+                7
+              ]
+            ]
+          }
+        },
+        "123": {
+          "seed": 123,
+          "rank": 8,
+          "use_dora": false,
+          "trainable_params": 4399104,
+          "total_params": 498431872,
+          "trainable_pct": 0.8825888244963597,
+          "train_time_sec": 587.1110093329335,
+          "eval_time_sec": 39.783503625076264,
+          "train_loss_curve": [
+            0.22735414321844777,
+            0.011903357800717156,
+            0.008928193182994922
+          ],
+          "val_loss_curve": [
+            0.016747666872106493,
+            0.009560572274494916,
+            0.009067530685570091
+          ],
+          "best_epoch": 3,
+          "metrics": {
+            "n_samples": 100,
+            "json_valid_rate": 1.0,
+            "category_acc": 1.0,
+            "category_macro_f1": 1.0,
+            "category_weighted_f1": 1.0,
+            "tier_acc": 1.0,
+            "persistence_acc": 0.94,
+            "asymmetry_acc": 0.43,
+            "asymmetry_macro_f1": 0.20046620046620045,
+            "risk_acc": 0.95,
+            "classification_mean_acc": 0.8640000000000001,
+            "all_class_exact": 0.39,
+            "summary_template_slot_acc": 1.0,
+            "summary_factuality": 1.0,
+            "confusion_labels": [
+              "Moderate",
+              "Strong",
+              "Severe"
+            ],
+            "confusion_matrix": [
+              [
+                77,
+                0,
+                0
+              ],
+              [
+                0,
+                16,
+                0
+              ],
+              [
+                0,
+                0,
+                7
+              ]
+            ]
+          }
+        },
+        "456": {
+          "seed": 456,
+          "rank": 8,
+          "use_dora": false,
+          "trainable_params": 4399104,
+          "total_params": 498431872,
+          "trainable_pct": 0.8825888244963597,
+          "train_time_sec": 550.012129333918,
+          "eval_time_sec": 39.73659004201181,
+          "train_loss_curve": [
+            0.2767219515517354,
+            0.012842555871854226,
+            0.009101508852715294
+          ],
+          "val_loss_curve": [
+            0.025395796401426196,
+            0.011090354120824486,
+            0.009002617036458105
+          ],
+          "best_epoch": 3,
+          "metrics": {
+            "n_samples": 100,
+            "json_valid_rate": 1.0,
+            "category_acc": 1.0,
+            "category_macro_f1": 1.0,
+            "category_weighted_f1": 1.0,
+            "tier_acc": 1.0,
+            "persistence_acc": 0.98,
+            "asymmetry_acc": 0.43,
+            "asymmetry_macro_f1": 0.20046620046620045,
+            "risk_acc": 0.99,
+            "classification_mean_acc": 0.8800000000000001,
+            "all_class_exact": 0.42,
+            "summary_template_slot_acc": 1.0,
+            "summary_factuality": 1.0,
+            "confusion_labels": [
+              "Moderate",
+              "Strong",
+              "Severe"
+            ],
+            "confusion_matrix": [
+              [
+                77,
+                0,
+                0
+              ],
+              [
+                0,
+                16,
+                0
+              ],
+              [
+                0,
+                0,
+                7
+              ]
+            ]
+          }
+        }
+      },
+      "rank": 8,
+      "total_params": 498431872,
+      "use_dora": false
+    },
+    "LoRA (r=16)": {
+      "trainable_params": 8798208,
+      "trainable_pct": 1.7497346861940344,
+      "train_time_sec": 534.153490749976,
+      "eval_time_sec": 39.36507770837488,
+      "train_loss_curve": [
+        0.23580833333027032,
+        0.014848413266655472,
+        0.009697835871742833
+      ],
+      "val_loss_curve": [
+        0.027402434420461457,
+        0.011080427832591036,
+        0.009731369403501352
+      ],
+      "best_epoch": 3,
+      "n_seeds": 3,
+      "seeds": [
+        42,
+        123,
+        456
+      ],
+      "metrics": {
+        "json_valid_rate": 1.0,
+        "category_acc": 1.0,
+        "category_macro_f1": 1.0,
+        "category_weighted_f1": 1.0,
+        "tier_acc": 1.0,
+        "persistence_acc": 0.9666666666666667,
+        "asymmetry_acc": 0.43,
+        "asymmetry_macro_f1": 0.20046620046620045,
+        "risk_acc": 0.9366666666666665,
+        "classification_mean_acc": 0.8666666666666667,
+        "all_class_exact": 0.37333333333333335,
+        "summary_template_slot_acc": 1.0,
+        "summary_factuality": 1.0,
+        "n_samples": 100,
+        "confusion_labels": [
+          "Moderate",
+          "Strong",
+          "Severe"
+        ],
+        "confusion_matrix": [
+          [
+            77,
+            0,
+            0
+          ],
+          [
+            0,
+            16,
+            0
+          ],
+          [
+            0,
+            0,
+            7
+          ]
+        ]
+      },
+      "metrics_std": {
+        "json_valid_rate": 0.0,
+        "category_acc": 0.0,
+        "category_macro_f1": 0.0,
+        "category_weighted_f1": 0.0,
+        "tier_acc": 0.0,
+        "persistence_acc": 0.020816659994661344,
+        "asymmetry_acc": 0.0,
+        "asymmetry_macro_f1": 0.0,
+        "risk_acc": 0.03214550253664315,
+        "classification_mean_acc": 0.002309401076758441,
+        "all_class_exact": 0.020816659994661344,
+        "summary_template_slot_acc": 0.0,
+        "summary_factuality": 0.0
+      },
+      "per_seed": {
+        "42": {
+          "seed": 42,
+          "rank": 16,
+          "use_dora": false,
+          "trainable_params": 8798208,
+          "total_params": 502830976,
+          "trainable_pct": 1.7497346861940344,
+          "train_time_sec": 552.1147786250003,
+          "eval_time_sec": 39.02027854100015,
+          "train_loss_curve": [
+            0.33612653793146213,
+            0.021194400110592444,
+            0.010896507231518627
+          ],
+          "val_loss_curve": [
+            0.04420244484208524,
+            0.012487711035646498,
+            0.010687676025554538
+          ],
+          "best_epoch": 3,
+          "metrics": {
+            "n_samples": 100,
+            "json_valid_rate": 1.0,
+            "category_acc": 1.0,
+            "category_macro_f1": 1.0,
+            "category_weighted_f1": 1.0,
+            "tier_acc": 1.0,
+            "persistence_acc": 0.95,
+            "asymmetry_acc": 0.43,
+            "asymmetry_macro_f1": 0.20046620046620045,
+            "risk_acc": 0.96,
+            "classification_mean_acc": 0.868,
+            "all_class_exact": 0.38,
+            "summary_template_slot_acc": 1.0,
+            "summary_factuality": 1.0,
+            "confusion_labels": [
+              "Moderate",
+              "Strong",
+              "Severe"
+            ],
+            "confusion_matrix": [
+              [
+                77,
+                0,
+                0
+              ],
+              [
+                0,
+                16,
+                0
+              ],
+              [
+                0,
+                0,
+                7
+              ]
+            ]
+          }
+        },
+        "123": {
+          "seed": 123,
+          "rank": 16,
+          "use_dora": false,
+          "trainable_params": 8798208,
+          "total_params": 502830976,
+          "trainable_pct": 1.7497346861940344,
+          "train_time_sec": 525.6477746670134,
+          "eval_time_sec": 39.436860167072155,
+          "train_loss_curve": [
+            0.1853253673762083,
+            0.011478671462585528,
+            0.009017600460598867
+          ],
+          "val_loss_curve": [
+            0.018604331649839878,
+            0.009809571551159024,
+            0.009213915618602186
+          ],
+          "best_epoch": 3,
+          "metrics": {
+            "n_samples": 100,
+            "json_valid_rate": 1.0,
+            "category_acc": 1.0,
+            "category_macro_f1": 1.0,
+            "category_weighted_f1": 1.0,
+            "tier_acc": 1.0,
+            "persistence_acc": 0.99,
+            "asymmetry_acc": 0.43,
+            "asymmetry_macro_f1": 0.20046620046620045,
+            "risk_acc": 0.9,
+            "classification_mean_acc": 0.8640000000000001,
+            "all_class_exact": 0.35,
+            "summary_template_slot_acc": 1.0,
+            "summary_factuality": 1.0,
+            "confusion_labels": [
+              "Moderate",
+              "Strong",
+              "Severe"
+            ],
+            "confusion_matrix": [
+              [
+                77,
+                0,
+                0
+              ],
+              [
+                0,
+                16,
+                0
+              ],
+              [
+                0,
+                0,
+                7
+              ]
+            ]
+          }
+        },
+        "456": {
+          "seed": 456,
+          "rank": 16,
+          "use_dora": false,
+          "trainable_params": 8798208,
+          "total_params": 502830976,
+          "trainable_pct": 1.7497346861940344,
+          "train_time_sec": 524.6979189579142,
+          "eval_time_sec": 39.63809441705234,
+          "train_loss_curve": [
+            0.18597309468314052,
+            0.011872168226788441,
+            0.009179399923111002
+          ],
+          "val_loss_curve": [
+            0.019400526769459248,
+            0.010944000910967588,
+            0.00929251656634733
+          ],
+          "best_epoch": 3,
+          "metrics": {
+            "n_samples": 100,
+            "json_valid_rate": 1.0,
+            "category_acc": 1.0,
+            "category_macro_f1": 1.0,
+            "category_weighted_f1": 1.0,
+            "tier_acc": 1.0,
+            "persistence_acc": 0.96,
+            "asymmetry_acc": 0.43,
+            "asymmetry_macro_f1": 0.20046620046620045,
+            "risk_acc": 0.95,
+            "classification_mean_acc": 0.868,
+            "all_class_exact": 0.39,
+            "summary_template_slot_acc": 1.0,
+            "summary_factuality": 1.0,
+            "confusion_labels": [
+              "Moderate",
+              "Strong",
+              "Severe"
+            ],
+            "confusion_matrix": [
+              [
+                77,
+                0,
+                0
+              ],
+              [
+                0,
+                16,
+                0
+              ],
+              [
+                0,
+                0,
+                7
+              ]
+            ]
+          }
+        }
+      },
+      "rank": 16,
+      "total_params": 502830976,
+      "use_dora": false
     }
   }
 }

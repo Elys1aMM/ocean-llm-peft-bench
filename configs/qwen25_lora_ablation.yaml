@@ -22,6 +22,13 @@ training:
   warmup_ratio: 0.1
   max_seq_len: 576
   seed: 42
+  seeds: [42, 123, 456]
+
+scaling:
+  sample_sizes: [60, 120, 240]
+  lora_rank: 16
+  dora_rank: 8
+  seed: 42
 
 generation:
   eval_batch_size: 25

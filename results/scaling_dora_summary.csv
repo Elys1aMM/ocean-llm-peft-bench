@@ -1,0 +1,9 @@
+experiment,condition,sample_size,trainable_params,train_time_sec,json_valid_rate,category_acc,persistence_acc,asymmetry_acc,risk_acc,classification_mean_acc,all_class_exact,summary_template_slot_acc
+sample_size_scaling,DecisionTree (N=60),60,51,0.005312165943905711,1.0,1.0,0.98,0.77,0.95,0.9400000000000001,0.71,1.0
+sample_size_scaling,DecisionTree (N=120),120,55,0.0033243749057874084,1.0,1.0,1.0,0.78,0.91,0.9380000000000001,0.71,1.0
+sample_size_scaling,DecisionTree (N=240),240,85,0.0035130829783156514,1.0,1.0,1.0,0.8,0.95,0.95,0.76,1.0
+sample_size_scaling,LoRA r=16 (N=60),60,8798208,159.78303604200482,1.0,0.16,0.64,0.43,0.2,0.31799999999999995,0.02,0.16
+sample_size_scaling,LoRA r=16 (N=120),120,8798208,279.1774671659805,1.0,0.22,0.83,0.43,0.26,0.392,0.07,0.22
+sample_size_scaling,LoRA r=16 (N=240),240,8798208,552.1147786250003,1.0,1.0,0.95,0.43,0.96,0.868,0.38,1.0
+lora_vs_dora,LoRA (r=8),240,4399104,610.6435270410002,1.0,1.0,0.95,0.43,0.94,0.8640000000000001,0.38,1.0
+lora_vs_dora,DoRA (r=8),240,4703232,778.571398583008,1.0,1.0,0.98,0.43,0.94,0.8699999999999999,0.38,1.0

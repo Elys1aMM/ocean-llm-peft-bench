@@ -46,24 +46,33 @@ def _build_summary_df(payload: Dict[str, object]) -> pd.DataFrame:
     rows = []
     for cond_name, info in payload["conditions"].items():
         m = _enrich_condition_metrics(info["metrics"])
+        sd = info.get("metrics_std", {}) or {}
         rows.append(
             {
                 "condition": cond_name,
+                "n_seeds": int(info.get("n_seeds", 1)),
                 "trainable_params": info["trainable_params"],
                 "trainable_pct": info["trainable_pct"],
                 "train_time_sec": info["train_time_sec"],
                 "eval_time_sec": info["eval_time_sec"],
                 "json_valid_rate": m["json_valid_rate"],
                 "category_acc": m["category_acc"],
+                "category_acc_std": sd.get("category_acc", 0.0),
                 "category_macro_f1": m["category_macro_f1"],
                 "tier_acc": m["tier_acc"],
                 "persistence_acc": m["persistence_acc"],
+                "persistence_acc_std": sd.get("persistence_acc", 0.0),
                 "asymmetry_acc": m["asymmetry_acc"],
+                "asymmetry_acc_std": sd.get("asymmetry_acc", 0.0),
                 "asymmetry_macro_f1": m.get("asymmetry_macro_f1"),
                 "risk_acc": m["risk_acc"],
+                "risk_acc_std": sd.get("risk_acc", 0.0),
                 "classification_mean_acc": m["classification_mean_acc"],
+                "classification_mean_acc_std": sd.get("classification_mean_acc", 0.0),
                 "all_class_exact": m["all_class_exact"],
+                "all_class_exact_std": sd.get("all_class_exact", 0.0),
                 "summary_template_slot_acc": m["summary_template_slot_acc"],
+                "summary_template_slot_acc_std": sd.get("summary_template_slot_acc", 0.0),
                 "summary_factuality": m["summary_factuality"],
             }
         )
@@ -81,6 +90,11 @@ def main() -> None:
         "--baselines-only",
         action="store_true",
         help="Run non-LLM baselines on existing splits and merge with saved LLM results without retraining.",
+    )
+    parser.add_argument(
+        "--rerun-all",
+        action="store_true",
+        help="Re-run all seeds and prompt evaluations instead of reusing cached seed runs.",
     )
     args = parser.parse_args()
 
@@ -122,7 +136,12 @@ def main() -> None:
         plot_ablation_overview(payload, figures_dir / "ablation_overview.png")
         plot_error_breakdown(payload, figures_dir / "error_breakdown.png")
     else:
-        payload = run_ablation_suite(cfg=cfg, data_dir=data_dir, results_dir=results_dir)
+        payload = run_ablation_suite(
+            cfg=cfg,
+            data_dir=data_dir,
+            results_dir=results_dir,
+            reuse_existing_seeds=not args.rerun_all,
+        )
         summary_df = _build_summary_df(payload)
         summary_df.to_csv(results_dir / "ablation_summary.csv", index=False)
         plot_ablation_overview(payload, figures_dir / "ablation_overview.png")
